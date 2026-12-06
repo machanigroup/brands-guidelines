@@ -4,12 +4,11 @@ How the brand looks and speaks on its website, taken from [machanigroup/svasa-li
 
 ## Type scale
 
-Fluid sizes use `clamp()` and reach their largest size on wide screens.
+Fluid sizes use `clamp()` and reach their largest size on wide screens. Headlines and article titles are EB Garamond, sized per section in the website's designs; there is no shared display size yet.
 
 | Style | Size | Line height | Tracking | Weight | Use |
 | --- | --- | --- | --- | --- | --- |
 | `body` | `15px` | 1.6 | 0 | 300 | Running text, Roboto Light. |
-| `display` | `set per section in the CMS designs` | 1.1 | 0 | 400 | EB Garamond headlines and article titles. |
 
 ## Headings
 

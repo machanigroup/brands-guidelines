@@ -24,6 +24,7 @@
 | `hairline` | `#E5E5E5` | `229, 229, 229` | Rules and dividers. |
 | `footer` | `#F5F5F5` | `245, 245, 245` | Footer background. |
 | `footer-muted` | `#5C5C5C` | `92, 92, 92` | Footer secondary text. |
+| `bar` | `#FFFFFF` | `255, 255, 255` | Bottom bar background. |
 | `bar-edge` | `#D4D4D4` | `212, 212, 212` | Bottom bar border. |
 
 ## Dark theme

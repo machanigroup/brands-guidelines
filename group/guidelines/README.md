@@ -11,7 +11,8 @@ Fluid sizes use `clamp()` and reach their largest size on wide screens.
 | `title-phone` | `clamp(2.25rem, min(12vw, 7svh), 3.5rem)` | 0.95 | -0.035em | 600 | Every page title on phones, the menu's sections and the history's years. |
 | `title-phone-long` | `clamp(1.75rem, min(8.5vw, 5svh), 2.5rem)` | 0.95 | -0.035em | 600 | Long titles (data-long-title) on phones. |
 | `rich-h1` | `2rem` | 1.05 | -0.035em | 600 | Headings inside CMS rich text. |
-| `story-body` | `1.125rem (1.25rem from 768px)` | 1.7 | 0 | 400 | Story text, 40rem measure, 80% of fg. |
+| `story-body` | `1.125rem` | 1.7 | 0 | 400 | Story text on phones, 40rem measure, 80% of fg. |
+| `story-body-md` | `1.25rem` | 1.7 | 0 | 400 | Story text from 768px. |
 | `caption` | `0.875rem` | 1.5 | 0 | 400 | Captions and sources, 60% of fg. |
 
 ## Headings

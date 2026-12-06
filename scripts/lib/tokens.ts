@@ -1,0 +1,110 @@
+/**
+ * W3C design tokens (https://www.designtokens.org/tr/drafts/format/): validation, flattening and references.
+ * One deliberate extension: a dimension may be a CSS expression (clamp(), min(), max(), calc()) for fluid sizes.
+ */
+
+export type TokenType = 'color' | 'dimension' | 'duration' | 'cubicBezier' | 'fontFamily' | 'fontWeight' | 'number' | 'typography';
+export interface Token { path: string; type: TokenType; value: unknown; description?: string }
+
+const TYPES: TokenType[] = ['color', 'dimension', 'duration', 'cubicBezier', 'fontFamily', 'fontWeight', 'number', 'typography'];
+const HEX = /^#[0-9a-f]{6}$/;
+const DIMENSION = /^(0|-?\d*\.?\d+(px|rem|em|vw|vh|svh|dvh|%)|(clamp|min|max|calc)\(.+\))$/;
+const DURATION = /^\d*\.?\d+(ms|s)$/;
+const REF = /^\{([^{}]+)\}$/;
+/** The groups every brand's tokens.json has. */
+export const REQUIRED_GROUPS = ['color', 'font', 'radius', 'motion'];
+
+/** Every token, with its group's $type applied, keyed by its dotted path. */
+export function flatten(tree: Record<string, unknown>): Map<string, Token> {
+  const out = new Map<string, Token>();
+  const walk = (node: Record<string, unknown>, path: string[], inherited?: TokenType) => {
+    const type = (node.$type as TokenType | undefined) ?? inherited;
+    if ('$value' in node) {
+      out.set(path.join('.'), { path: path.join('.'), type: type as TokenType, value: node.$value, description: node.$description as string | undefined });
+      return;
+    }
+    for (const [key, child] of Object.entries(node)) {
+      if (key.startsWith('$')) continue;
+      if (child && typeof child === 'object' && !Array.isArray(child)) walk(child as Record<string, unknown>, [...path, key], type);
+    }
+  };
+  walk(tree, []);
+  return out;
+}
+
+/** Problems with a tokens.json tree; empty when it is valid. */
+export function validate(tree: unknown): string[] {
+  const problems: string[] = [];
+  if (!tree || typeof tree !== 'object' || Array.isArray(tree)) return ['tokens.json must be an object'];
+  const root = tree as Record<string, unknown>;
+  for (const group of REQUIRED_GROUPS) if (!(group in root)) problems.push(`missing group "${group}"`);
+  const checkNames = (node: Record<string, unknown>, path: string[]) => {
+    for (const [key, child] of Object.entries(node)) {
+      if (key.startsWith('$')) {
+        if (!['$type', '$value', '$description', '$extensions', '$schema'].includes(key)) problems.push(`${[...path, key].join('.')}: unknown property`);
+        if (key === '$type' && !TYPES.includes(child as TokenType)) problems.push(`${path.join('.')}: unknown $type "${child}"`);
+        continue;
+      }
+      if (/[.{}]/.test(key)) problems.push(`${[...path, key].join('.')}: a name may not contain ".", "{" or "}"`);
+      if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)) problems.push(`${[...path, key].join('.')}: names are lowercase and hyphenated`);
+      if (child && typeof child === 'object' && !Array.isArray(child) && !('$value' in child)) checkNames(child as Record<string, unknown>, [...path, key]);
+      else if (child && typeof child === 'object' && '$value' in child) checkNames(Object.fromEntries(Object.entries(child).filter(([k]) => k.startsWith('$'))), [...path, key]);
+      else problems.push(`${[...path, key].join('.')}: expected a group or a token`);
+    }
+  };
+  checkNames(root, []);
+  const tokens = flatten(root);
+  for (const t of tokens.values()) {
+    if (!t.type) { problems.push(`${t.path}: no $type (on the token or a group above it)`); continue; }
+    problems.push(...checkValue(t.type, t.value, tokens).map((p) => `${t.path}: ${p}`));
+  }
+  return problems;
+}
+
+function checkValue(type: TokenType, value: unknown, tokens: Map<string, Token>): string[] {
+  if (typeof value === 'string' && REF.test(value)) {
+    const target = tokens.get(value.slice(1, -1));
+    if (!target) return [`reference ${value} does not resolve`];
+    return target.type === type ? [] : [`reference ${value} is a ${target.type}, not a ${type}`];
+  }
+  switch (type) {
+    case 'color':
+      return typeof value === 'string' && HEX.test(value) ? [] : [`colour "${value}" is not lowercase #rrggbb`];
+    case 'dimension':
+      return typeof value === 'string' && DIMENSION.test(value) ? [] : [`dimension "${value}" is not a CSS length or expression`];
+    case 'duration':
+      return typeof value === 'string' && DURATION.test(value) ? [] : [`duration "${value}" is not ms or s`];
+    case 'cubicBezier': {
+      const ok = Array.isArray(value) && value.length === 4 && value.every((n) => typeof n === 'number') && value[0] >= 0 && value[0] <= 1 && value[2] >= 0 && value[2] <= 1;
+      return ok ? [] : [`cubicBezier ${JSON.stringify(value)} needs four numbers with x1 and x2 in 0..1`];
+    }
+    case 'fontFamily': {
+      const ok = (typeof value === 'string' && value.length > 0) || (Array.isArray(value) && value.length > 0 && value.every((s) => typeof s === 'string' && s.length > 0));
+      return ok ? [] : ['fontFamily must be a name or a non-empty list of names'];
+    }
+    case 'fontWeight':
+      return typeof value === 'number' && value >= 1 && value <= 1000 ? [] : [`fontWeight ${value} is not 1..1000`];
+    case 'number':
+      return typeof value === 'number' ? [] : [`${value} is not a number`];
+    case 'typography': {
+      if (!value || typeof value !== 'object') return ['typography must be an object'];
+      const v = value as Record<string, unknown>;
+      const problems: string[] = [];
+      for (const key of ['fontFamily', 'fontSize', 'lineHeight', 'letterSpacing', 'fontWeight']) if (!(key in v)) problems.push(`typography is missing ${key}`);
+      if ('fontFamily' in v) problems.push(...checkValue('fontFamily', v.fontFamily, tokens));
+      if ('fontSize' in v) problems.push(...checkValue('dimension', v.fontSize, tokens));
+      if ('letterSpacing' in v) problems.push(...checkValue('dimension', v.letterSpacing, tokens));
+      if ('lineHeight' in v) problems.push(...checkValue('number', v.lineHeight, tokens));
+      if ('fontWeight' in v) problems.push(...checkValue('fontWeight', v.fontWeight, tokens));
+      return problems;
+    }
+    default:
+      return []; // an unknown $type is reported where it is declared
+  }
+}
+
+/** A value with its references replaced by what they point to. */
+export function resolve(value: unknown, tokens: Map<string, Token>): unknown {
+  if (typeof value === 'string' && REF.test(value)) return resolve(tokens.get(value.slice(1, -1))?.value, tokens);
+  return value;
+}

@@ -10,7 +10,7 @@ SUBDIRS=("logo" "colors" "typography/fonts" "imagery" "guidelines")
 
 VERTICAL_NAMES=("manufacturing-defence" "real-estate" "venture-studios" "hospitality")
 manufacturing_defence="sss-springs sss-defence"
-real_estate="svasa-homes regalium"
+real_estate="svasa-homes regalium svasa-life"
 venture_studios="indivillage-tech indivillage-foundation inkers machani-robotics tresa-motors next-defence xarpie-labs super-huge-studios"
 hospitality="tamarind-tree azara-beach-house"
 
@@ -21,6 +21,7 @@ display_name() {
     sss-defence)            echo "SSS Defence" ;;
     svasa-homes)            echo "Svasa Homes" ;;
     regalium)               echo "Regalium by Svasa" ;;
+    svasa-life)             echo "Svasa Life" ;;
     indivillage-tech)       echo "Indivillage Tech Solutions" ;;
     indivillage-foundation) echo "Indivillage Foundation" ;;
     inkers)                 echo "Inkers.ai" ;;
@@ -35,11 +36,16 @@ display_name() {
   esac
 }
 
-keep() { mkdir -p "$1"; touch "$1/.gitkeep"; }
+# Empty folders get a .gitkeep; folders that already hold files are left alone.
+keep() { mkdir -p "$1"; [ -n "$(ls -A "$1" 2>/dev/null)" ] || touch "$1/.gitkeep"; }
+
+# Writes stdin to a file only when the file does not exist yet, so a re-run never
+# overwrites a palette, README or typography note that has been filled in.
+write_new() { if [ -e "$1" ]; then cat > /dev/null; else cat > "$1"; fi; }
 
 write_palette() {
   local base="$1" name="$2"
-  sed "s/__NAME__/$name/g" > "$base/colors/palette.md" <<'PAL'
+  sed "s/__NAME__/$name/g" | write_new "$base/colors/palette.md" <<'PAL'
 # __NAME__ — Color palette
 
 > Brand colors are placeholders — replace `primary`, `secondary`, and `accent`
@@ -82,7 +88,7 @@ PAL
 
 write_brand_readme() {
   local base="$1" name="$2"
-  sed "s/__NAME__/$name/g" > "$base/README.md" <<'BR'
+  sed "s/__NAME__/$name/g" | write_new "$base/README.md" <<'BR'
 # __NAME__
 
 Brand assets for __NAME__.
@@ -104,7 +110,7 @@ BR
 
 write_typography() {
   local base="$1" name="$2"
-  sed "s/__NAME__/$name/g" > "$base/typography/README.md" <<'TY'
+  sed "s/__NAME__/$name/g" | write_new "$base/typography/README.md" <<'TY'
 # __NAME__ — Typography
 
 | Role | Typeface | Notes |

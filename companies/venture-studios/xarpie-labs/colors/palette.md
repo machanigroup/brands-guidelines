@@ -1,37 +1,46 @@
 # Xarpie Labs — Color palette
 
-> Brand colors are placeholders — replace `primary`, `secondary`, and `accent`
-> with Xarpie Labs's official values. Neutral and semantic colors are sensible
-> defaults; keep or adjust as needed. Hex/RGB are in code blocks for quick copy.
+> [!NOTE]
+> Exact values from the live website's code: [machanigroup/xarpie-labs-website](https://github.com/machanigroup/xarpie-labs-website) (`src/styles/global.css`).
+> Change a colour on the website and here together.
 
 ## Brand
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `primary` | `#000000` | `0, 0, 0` | Main brand color |
-| `primary-dark` | `#000000` | `0, 0, 0` | Hover / pressed states |
-| `primary-light` | `#000000` | `0, 0, 0` | Tints, backgrounds |
-| `secondary` | `#000000` | `0, 0, 0` | Supporting brand color |
-| `accent` | `#000000` | `0, 0, 0` | Highlights, CTAs |
+| `blue` | `#1F55FF` | `31, 85, 255` | The one electric blue. |
 
-## Neutrals
+## Light theme
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `white` | `#FFFFFF` | `255, 255, 255` | Backgrounds |
-| `gray-50` | `#F9FAFB` | `249, 250, 251` | Subtle backgrounds |
-| `gray-100` | `#F3F4F6` | `243, 244, 246` | Dividers, fills |
-| `gray-300` | `#D1D5DB` | `209, 213, 219` | Borders |
-| `gray-500` | `#6B7280` | `107, 114, 128` | Muted text |
-| `gray-700` | `#374151` | `55, 65, 81` | Body text |
-| `gray-900` | `#111827` | `17, 24, 39` | Headings |
-| `black` | `#000000` | `0, 0, 0` | Max contrast |
+| `bg` | `#F7F8FA` | `247, 248, 250` | Paper: page background. |
+| `surface` | `#EEF0F4` | `238, 240, 244` | Raised areas. |
+| `ink` | `#05070C` | `5, 7, 12` | Text. |
+| `mute` | `#4F5564` | `79, 85, 100` | Secondary text and mono labels. |
+| `blue` | `#1F55FF` | `31, 85, 255` | Links, selection, focus. |
+| `blue-ink` | `#1F55FF` | `31, 85, 255` | Blue text. |
 
-## Semantic
+## Dark theme
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `success` | `#16A34A` | `22, 163, 74` | Success states |
-| `warning` | `#F59E0B` | `245, 158, 11` | Warnings |
-| `error` | `#DC2626` | `220, 38, 38` | Errors |
-| `info` | `#2563EB` | `37, 99, 235` | Informational |
+| `bg` | `#030407` | `3, 4, 7` | Night: page background. |
+| `surface` | `#0A0C12` | `10, 12, 18` | Raised areas. |
+| `ink` | `#EDEFF4` | `237, 239, 244` | Frost: text. |
+| `mute` | `#9198A8` | `145, 152, 168` | Secondary text and mono labels. |
+| `blue` | `#2E6BFF` | `46, 107, 255` | Links underline, selection, focus. |
+| `blue-ink` | `#8FB0FF` | `143, 176, 255` | Blue text on night. |
+
+## Contrast pairs
+
+Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
+
+| Text | Background | Theme | Ratio | Passes |
+| --- | --- | --- | --- | --- |
+| ink | bg | Light theme | 18.96:1 | AAA |
+| mute | bg | Light theme | 7.02:1 | AAA |
+| blue-ink | bg | Light theme | 5.20:1 | AA |
+| ink | bg | Dark theme | 17.82:1 | AAA |
+| mute | bg | Dark theme | 7.09:1 | AAA |
+| blue-ink | bg | Dark theme | 9.59:1 | AAA |

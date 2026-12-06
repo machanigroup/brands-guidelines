@@ -62,6 +62,7 @@ Every brand folder (group and company alike) follows the same layout:
 | --- | --- |
 | **Svasa Homes** | [`companies/real-estate/svasa-homes/`](companies/real-estate/svasa-homes/) |
 | **Regalium by Svasa** | [`companies/real-estate/regalium/`](companies/real-estate/regalium/) |
+| **Svasa Life** | [`companies/real-estate/svasa-life/`](companies/real-estate/svasa-life/) |
 
 ### Venture Studios
 

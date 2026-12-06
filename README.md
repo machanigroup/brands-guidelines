@@ -12,6 +12,7 @@ Central brand asset library for **Machani Group** — logos, fonts, colors, imag
   - [Real Estate](#real-estate)
   - [Venture Studios](#venture-studios)
   - [Hospitality](#hospitality)
+  - [Templates](#templates)
 - [Conventions](#conventions)
 - [Design tokens and the package](#design-tokens-and-the-package)
 - [Claude skills](#claude-skills)
@@ -91,6 +92,14 @@ Every brand folder (group and company alike) follows the same layout:
 | **Tamarind Tree** | [`companies/hospitality/tamarind-tree/`](companies/hospitality/tamarind-tree/) |
 | **Azara Beach House** | [`companies/hospitality/azara-beach-house/`](companies/hospitality/azara-beach-house/) |
 
+### Templates
+
+Neutral brands for templates, not companies. A company website names its own brand before it goes live.
+
+| Brand | Assets |
+| --- | --- |
+| **Starter** (astro-site-starter's placeholder: system fonts, neutral greys, one accent) | [`shared/templates/starter/`](shared/templates/starter/) |
+
 ## Conventions
 
 - **SVG is the source of truth** for logos; commit PNG exports alongside.
@@ -110,10 +119,11 @@ The brands with a deployed website have a `tokens.json`. `bun run build` turns e
 | `tailwind-preset.js` | Tailwind CSS v3 presets |
 | `fonts.css` | `@font-face` for the bundled fonts, with their licences |
 
-They publish as `@machanigroup/brand-guidelines` (GitHub Packages, never public npm):
+Each release attaches the built package, `@machanigroup/brand-guidelines`, to its GitHub release as a tarball (never public npm). Sites vendor it, so it installs with no token:
 
 ```sh
-bun add github:machanigroup/brands-guidelines#v0.1.0
+gh release download v0.2.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.2.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.2.0.tgz
 ```
 
 ```css
@@ -129,6 +139,9 @@ bun add github:machanigroup/brands-guidelines#v0.1.0
 | Azara Beach House | [machanigroup/azara-website](https://github.com/machanigroup/azara-website) | [`companies/hospitality/azara-beach-house/tokens.json`](companies/hospitality/azara-beach-house/tokens.json) |
 | Regalium by Svasa | [machanigroup/regalium-website](https://github.com/machanigroup/regalium-website) | [`companies/real-estate/regalium/tokens.json`](companies/real-estate/regalium/tokens.json) |
 | Xarpie Labs | [machanigroup/xarpie-labs-website](https://github.com/machanigroup/xarpie-labs-website) | [`companies/venture-studios/xarpie-labs/tokens.json`](companies/venture-studios/xarpie-labs/tokens.json) |
+| Starter (template) | [machanigroup/astro-site-starter](https://github.com/machanigroup/astro-site-starter) | [`shared/templates/starter/tokens.json`](shared/templates/starter/tokens.json) |
+
+Every `tokens.json` also sets the sites' UI-suite thresholds that [astro-site-kit](https://github.com/machanigroup/astro-site-kit)'s `brand` option reads, in `$extensions["com.machanigroup"]`: `headings.shortWords` 4 and `headings.lastWordRatio` 0.6 (the four-word and 60% rules) and `tapTarget` 40 (px).
 
 How tokens flow to the kit and the websites: [CONTRIBUTING.md](CONTRIBUTING.md#how-tokens-reach-the-websites).
 
@@ -150,7 +163,7 @@ See [`skills/README.md`](skills/README.md).
 
 ## Releasing
 
-Bump `version` in `package.json`, merge, then tag the merge commit (`git tag v0.2.0 && git push origin v0.2.0`). The Publish workflow tests, builds and publishes the package. Details: [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
+Bump `version` in `package.json` and merge, then run `bun run release` on an up-to-date `main`: it tests, builds `dist/`, packs the tarball, tags the version and creates the GitHub release with the tarball attached. No GitHub Actions needed. `bun run release --dry-run` does everything up to the tarball (in `release/`) and stops. Details: [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
 ---
 Copyright © 2026 Machani Group. All rights reserved.

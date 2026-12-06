@@ -70,7 +70,24 @@ The [W3C design-tokens format](https://www.designtokens.org/tr/drafts/format/): 
 | `spacing`, `radius` | `dimension` | A CSS length, or a CSS expression (`clamp()`, `min()`, `max()`, `calc()`) for fluid values: our one extension to the format. |
 | `motion` | `cubicBezier` or `duration` | Name curves `ease-*` and durations `duration-*`. |
 
-A brand whose website starts in the dark theme sets `"$extensions": { "com.machanigroup": { "defaultTheme": "dark" } }`.
+`$extensions["com.machanigroup"]` holds the brand's rules for the sites, as [astro-site-kit](https://github.com/machanigroup/astro-site-kit)'s `brand` option reads them (`src/brand.ts`, `BrandRules`):
+
+| Rule | Value | What reads it |
+| --- | --- | --- |
+| `defaultTheme` | `"light"` or `"dark"` | The theme a page starts in. Set `"dark"` when the website starts dark. |
+| `headings.shortWords` | `4` | The UI suite: a heading of this many words or fewer may end on one word (the four-word rule). |
+| `headings.lastWordRatio` | `0.6` | The UI suite: a last word this share of the widest line may stand alone (the 60% rule). |
+| `tapTarget` | `40` | The UI suite: the smallest tap target on phones, a number of px (not `"40px"`). |
+
+```json
+"$extensions": { "com.machanigroup": { "defaultTheme": "dark", "headings": { "shortWords": 4, "lastWordRatio": 0.6 }, "tapTarget": 40 } }
+```
+
+Every brand sets the heading rules and the tap target; the tests check them, and reject a misspelt rule (the kit would ignore it silently).
+
+## Template brands
+
+`shared/templates/<name>/` holds neutral brands for templates, with a company folder's layout (no logo, and fonts only when they are bundled) and a skill. `starter` is astro-site-starter's placeholder: system fonts, neutral greys, one accent, AA contrast in both themes. Never give a template brand a company's look; a company gets its own brand.
 
 ## How tokens reach the websites
 
@@ -85,28 +102,32 @@ flowchart LR
   tokens --> skills["skills/&lt;brand&gt;"]
 ```
 
-- `bun run build` writes `dist/<brand>/` (not committed): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme`, a class or the device setting), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts and their licences.
-- A website or the kit depends on a tagged release and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
+- `bun run build` writes `dist/<brand>/` (not committed; each release attaches it, packed, to the GitHub release): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme`, a class or the device setting), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts and their licences.
+- A website or the kit vendors a release's tarball and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
 - The websites still carry their own copies of these values today. Moving a site onto the package is a change in that site's repository, checked by its own UI suite.
 
 ## Releasing
 
+Releases don't need GitHub Actions. The built package is a tarball attached to the GitHub release, and sites vendor it.
+
 1. Merge the brand changes to `main`.
-2. In a pull request, bump `version` in `package.json` (semver: a new brand or token is a minor release; a renamed or removed token is a major one) and merge it.
-3. Tag the merge commit and push the tag:
+2. Bump `version` in `package.json` in a pull request (semver: a new brand, token or rule is a minor release; a renamed or removed one is a major one) and merge it.
+3. On an up-to-date `main`, with `gh` signed in:
 
    ```sh
    git switch main && git pull
-   git tag v0.2.0 && git push origin v0.2.0
+   bun run release --dry-run   # optional: tests, builds and packs into release/, then stops
+   bun run release
    ```
 
-4. The Publish workflow runs the tests, builds and publishes `@machanigroup/brand-guidelines` to GitHub Packages. It fails if the tag and `package.json` disagree.
-5. Websites update their dependency to the new tag:
+   It refuses to run off `main`, with local changes, behind `origin/main`, or when the version's tag or release exists at another commit. Then it runs the tests, builds `dist/`, packs `release/machanigroup-brand-guidelines-<version>.tgz`, tags `v<version>`, pushes the tag and creates the GitHub release with the tarball and notes (the commits since the last tag, the checksum, how to install). Run again after a failure: a tag it already pushed at the same commit is reused.
+4. Sites move to the release: `bun run brand:vendor v0.2.0` in astro-site-starter and the sites made from it, or
 
    ```sh
-   bun add github:machanigroup/brands-guidelines#v0.2.0
+   gh release download v0.2.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.2.0.tgz' -D vendor
+   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.2.0.tgz
    ```
 
-   or, from GitHub Packages (needs an `.npmrc` with `@machanigroup:registry=https://npm.pkg.github.com` and a token with `read:packages`): `bun add @machanigroup/brand-guidelines@0.2.0`.
+The Publish workflow (GitHub Packages) no longer runs on tags. Run it by hand on a tag if a site ever needs the registry.
 
 Never publish to the public npm registry.

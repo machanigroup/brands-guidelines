@@ -52,6 +52,11 @@ describe('build', () => {
       }
     }
   });
+  test('the starter brand builds, with no fonts.css (system fonts)', () => {
+    expect(existsSync(join(out, 'starter', 'tokens.css'))).toBe(true);
+    expect(existsSync(join(out, 'starter', 'fonts.css'))).toBe(false);
+    expect(readFileSync(join(out, 'starter', 'tokens.css'), 'utf8')).toContain('--color-accent: #1d4ed8;');
+  });
   test('Tresa Motors ships no Excon files (ITF licence)', () => {
     expect(readFileSync(join(out, 'tresa-motors', 'fonts.css'), 'utf8')).not.toContain('Excon');
   });

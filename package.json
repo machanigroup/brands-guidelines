@@ -17,7 +17,8 @@
   "files": [
     "dist",
     "group/tokens.json",
-    "companies/*/*/tokens.json"
+    "companies/*/*/tokens.json",
+    "skills"
   ],
   "exports": {
     "./index.json": "./dist/index.json",

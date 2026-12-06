@@ -13,7 +13,10 @@ Central brand asset library for **Machani Group** — logos, fonts, colors, imag
   - [Venture Studios](#venture-studios)
   - [Hospitality](#hospitality)
 - [Conventions](#conventions)
+- [Design tokens and the package](#design-tokens-and-the-package)
+- [Claude skills](#claude-skills)
 - [Adding a new brand](#adding-a-new-brand)
+- [Releasing](#releasing)
 
 ## How it's organised
 
@@ -21,8 +24,11 @@ Central brand asset library for **Machani Group** — logos, fonts, colors, imag
 brands-assets/
 ├── group/                     # Machani Group's own brand
 ├── shared/                    # cross-group assets (icons, fonts, templates)
-└── companies/
-    └── <vertical>/<company>/  # per-company brand assets
+├── companies/
+│   └── <vertical>/<company>/  # per-company brand assets
+├── skills/                    # Claude skills, one per brand plus machani-brand
+├── scripts/                   # scaffold.sh, the token build
+└── tests/                     # bun test
 ```
 
 - **`group/`** — the parent Machani Group brand.
@@ -37,9 +43,10 @@ Every brand folder (group and company alike) follows the same layout:
 | --- | --- |
 | `logo/` | SVG (source of truth) + PNG exports — `full`, `mark`, and `light` / `dark` variants. |
 | `colors/` | `palette.md` with HEX / RGB values and usage notes. |
-| `typography/` | Brand fonts (`fonts/`) and usage notes. |
+| `typography/` | `README.md` (families, weights, sources, licences) and font files (`fonts/`) when the licence allows. |
 | `imagery/` | Photos, product renders, hero images. |
-| `guidelines/` | Brand guide, if one exists. |
+| `guidelines/` | `README.md`: type scale, heading rules, spacing, radius, motion, voice and imagery. |
+| `tokens.json` | The same values, machine-readable (W3C design tokens). Brands with a website only. |
 
 ## Brand index
 
@@ -89,14 +96,61 @@ Every brand folder (group and company alike) follows the same layout:
 - **SVG is the source of truth** for logos; commit PNG exports alongside.
 - **Lowercase, hyphenated** file and folder names — no spaces.
 - Logo filenames: `<company>-logo-full.svg`, `<company>-mark.svg`, plus `-light` / `-dark` variants.
-- Record palettes in each brand's `colors/palette.md` (HEX + RGB + usage).
+- Record palettes in each brand's `colors/palette.md` (HEX + RGB + usage), and keep `tokens.json` in step (the tests compare them).
+- Commit font files only when the licence allows redistribution; for commercial fonts write where they come from.
+
+## Design tokens and the package
+
+The brands with a deployed website have a `tokens.json`. `bun run build` turns each into `dist/<brand>/`:
+
+| File | For |
+| --- | --- |
+| `tokens.css` | CSS custom properties, both themes |
+| `theme.css` | Tailwind CSS v4 (`@theme`) |
+| `tailwind-preset.js` | Tailwind CSS v3 presets |
+| `fonts.css` | `@font-face` for the bundled fonts, with their licences |
+
+They publish as `@machanigroup/brand-guidelines` (GitHub Packages, never public npm):
+
+```sh
+bun add github:machanigroup/brands-guidelines#v0.1.0
+```
+
+```css
+@import "@machanigroup/brand-guidelines/svasa-homes/tokens.css";
+```
+
+| Brand | Website repository | Tokens |
+| --- | --- | --- |
+| Machani Group | [machanigroup/machanigroup-website](https://github.com/machanigroup/machanigroup-website) | [`group/tokens.json`](group/tokens.json) |
+| Svasa Life | [machanigroup/svasa-life-website](https://github.com/machanigroup/svasa-life-website) | [`companies/real-estate/svasa-life/tokens.json`](companies/real-estate/svasa-life/tokens.json) |
+| Svasa Homes | [machanigroup/svasa-homes-website](https://github.com/machanigroup/svasa-homes-website) | [`companies/real-estate/svasa-homes/tokens.json`](companies/real-estate/svasa-homes/tokens.json) |
+| Tresa Motors | [machanigroup/tresa-motors-website](https://github.com/machanigroup/tresa-motors-website) | [`companies/venture-studios/tresa-motors/tokens.json`](companies/venture-studios/tresa-motors/tokens.json) |
+| Azara Beach House | [machanigroup/azara-website](https://github.com/machanigroup/azara-website) | [`companies/hospitality/azara-beach-house/tokens.json`](companies/hospitality/azara-beach-house/tokens.json) |
+| Regalium by Svasa | [machanigroup/regalium-website](https://github.com/machanigroup/regalium-website) | [`companies/real-estate/regalium/tokens.json`](companies/real-estate/regalium/tokens.json) |
+| Xarpie Labs | [machanigroup/xarpie-labs-website](https://github.com/machanigroup/xarpie-labs-website) | [`companies/venture-studios/xarpie-labs/tokens.json`](companies/venture-studios/xarpie-labs/tokens.json) |
+
+How tokens flow to the kit and the websites: [CONTRIBUTING.md](CONTRIBUTING.md#how-tokens-reach-the-websites).
+
+## Claude skills
+
+[`skills/`](skills/) holds a skill per brand with a website and `machani-brand` for the shared rules, so Claude follows each brand's logo, colour, type, heading and voice rules. Install them with:
+
+```sh
+mkdir -p ~/.claude/skills && cp -R skills/*/ ~/.claude/skills/
+```
+
+See [`skills/README.md`](skills/README.md).
 
 ## Adding a new brand
 
-1. Create `companies/<vertical>/<company-slug>/`.
-2. Add the standard subfolders: `logo/ colors/ typography/ imagery/ guidelines/`.
-3. Add a `.gitkeep` to any empty folder so git tracks it.
-4. Add a row to the matching table above.
+1. Add the company to `scripts/scaffold.sh` and run `bash scripts/scaffold.sh` (idempotent; it never overwrites a filled-in file).
+2. Add a row to the matching table above.
+3. Fill it in as described in [CONTRIBUTING.md](CONTRIBUTING.md): from its website repository when it has one, with `tokens.json` and a skill.
+
+## Releasing
+
+Bump `version` in `package.json`, merge, then tag the merge commit (`git tag v0.2.0 && git push origin v0.2.0`). The Publish workflow tests, builds and publishes the package. Details: [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 
 ---
 Copyright © 2026 Machani Group. All rights reserved.

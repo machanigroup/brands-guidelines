@@ -1,37 +1,30 @@
 # Tresa Motors — Color palette
 
-> Brand colors are placeholders — replace `primary`, `secondary`, and `accent`
-> with Tresa Motors's official values. Neutral and semantic colors are sensible
-> defaults; keep or adjust as needed. Hex/RGB are in code blocks for quick copy.
+> [!NOTE]
+> Exact values from the live website's code: [machanigroup/tresa-motors-website](https://github.com/machanigroup/tresa-motors-website) (`src/styles/global.css`).
+> Change a colour on the website and here together.
 
 ## Brand
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `primary` | `#000000` | `0, 0, 0` | Main brand color |
-| `primary-dark` | `#000000` | `0, 0, 0` | Hover / pressed states |
-| `primary-light` | `#000000` | `0, 0, 0` | Tints, backgrounds |
-| `secondary` | `#000000` | `0, 0, 0` | Supporting brand color |
-| `accent` | `#000000` | `0, 0, 0` | Highlights, CTAs |
+| `ink` | `#131313` | `19, 19, 19` | Page background (the site is dark only). |
+| `ink-2` | `#191919` | `25, 25, 25` | Footer and menu background. |
+| `card` | `#1B1B1B` | `27, 27, 27` | Raised cards on dark. |
+| `mist` | `#DDDDDD` | `221, 221, 221` | Body copy on dark. |
+| `snow` | `#FFFFFF` | `255, 255, 255` | Headings on dark. |
+| `paper` | `#F9F9F9` | `249, 249, 249` | Light (blog) sections. |
+| `paper-2` | `#EFEFEF` | `239, 239, 239` | Cards on light. |
+| `sand` | `#E6DDD3` | `230, 221, 211` | Beige info and feature cards. |
 
-## Neutrals
+## Contrast pairs
 
-| Token | HEX | RGB | Usage |
-| --- | --- | --- | --- |
-| `white` | `#FFFFFF` | `255, 255, 255` | Backgrounds |
-| `gray-50` | `#F9FAFB` | `249, 250, 251` | Subtle backgrounds |
-| `gray-100` | `#F3F4F6` | `243, 244, 246` | Dividers, fills |
-| `gray-300` | `#D1D5DB` | `209, 213, 219` | Borders |
-| `gray-500` | `#6B7280` | `107, 114, 128` | Muted text |
-| `gray-700` | `#374151` | `55, 65, 81` | Body text |
-| `gray-900` | `#111827` | `17, 24, 39` | Headings |
-| `black` | `#000000` | `0, 0, 0` | Max contrast |
+Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
 
-## Semantic
-
-| Token | HEX | RGB | Usage |
-| --- | --- | --- | --- |
-| `success` | `#16A34A` | `22, 163, 74` | Success states |
-| `warning` | `#F59E0B` | `245, 158, 11` | Warnings |
-| `error` | `#DC2626` | `220, 38, 38` | Errors |
-| `info` | `#2563EB` | `37, 99, 235` | Informational |
+| Text | Background | Theme | Ratio | Passes |
+| --- | --- | --- | --- | --- |
+| snow | ink | Brand | 18.58:1 | AAA |
+| mist | ink | Brand | 13.68:1 | AAA |
+| mist | card | Brand | 12.68:1 | AAA |
+| ink | paper | Brand | 17.65:1 | AAA |
+| ink | sand | Brand | 13.84:1 | AAA |

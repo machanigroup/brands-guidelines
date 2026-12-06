@@ -1,37 +1,51 @@
 # Azara Beach House — Color palette
 
-> Brand colors are placeholders — replace `primary`, `secondary`, and `accent`
-> with Azara Beach House's official values. Neutral and semantic colors are sensible
-> defaults; keep or adjust as needed. Hex/RGB are in code blocks for quick copy.
+> [!NOTE]
+> Exact values from the live website's code: [machanigroup/azara-website](https://github.com/machanigroup/azara-website) (`src/styles/theme.css`, `src/styles/base.css`, `src/styles/motion.css`, `src/assets/azara-beach-house.svg`).
+> Change a colour on the website and here together.
 
 ## Brand
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `primary` | `#000000` | `0, 0, 0` | Main brand color |
-| `primary-dark` | `#000000` | `0, 0, 0` | Hover / pressed states |
-| `primary-light` | `#000000` | `0, 0, 0` | Tints, backgrounds |
-| `secondary` | `#000000` | `0, 0, 0` | Supporting brand color |
-| `accent` | `#000000` | `0, 0, 0` | Highlights, CTAs |
+| `logo-ink` | `#231F20` | `35, 31, 32` | The emblem artwork colour (the site switches it to currentColor). |
+| `gold-muted` | `#9A7A52` | `154, 122, 82` | Muted gold for rules on dark. |
+| `forest` | `#1A3A2A` | `26, 58, 42` | Forest green bands. |
+| `gold-glow` | `#B8976A` | `184, 151, 106` | Base of the gold glow (used at 25%). |
 
-## Neutrals
-
-| Token | HEX | RGB | Usage |
-| --- | --- | --- | --- |
-| `white` | `#FFFFFF` | `255, 255, 255` | Backgrounds |
-| `gray-50` | `#F9FAFB` | `249, 250, 251` | Subtle backgrounds |
-| `gray-100` | `#F3F4F6` | `243, 244, 246` | Dividers, fills |
-| `gray-300` | `#D1D5DB` | `209, 213, 219` | Borders |
-| `gray-500` | `#6B7280` | `107, 114, 128` | Muted text |
-| `gray-700` | `#374151` | `55, 65, 81` | Body text |
-| `gray-900` | `#111827` | `17, 24, 39` | Headings |
-| `black` | `#000000` | `0, 0, 0` | Max contrast |
-
-## Semantic
+## Light theme
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `success` | `#16A34A` | `22, 163, 74` | Success states |
-| `warning` | `#F59E0B` | `245, 158, 11` | Warnings |
-| `error` | `#DC2626` | `220, 38, 38` | Errors |
-| `info` | `#2563EB` | `37, 99, 235` | Informational |
+| `charcoal` | `#F5F0E8` | `245, 240, 232` | Warm cream page background. |
+| `warm-black` | `#ECE3D4` | `236, 227, 212` | Raised surfaces. |
+| `cream` | `#1A1712` | `26, 23, 18` | Headings (near-black ink). |
+| `body` | `#241F18` | `36, 31, 24` | Body text, deep enough that faded text still passes AA. |
+| `gold` | `#6B551F` | `107, 85, 31` | Solid small gold text (4.5:1 or more on cream). |
+| `line` | `#1A1712` | `26, 23, 18` | Hairlines (used at low opacity). |
+
+## Dark theme
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `charcoal` | `#0A0A0A` | `10, 10, 10` | Page background (the default theme). |
+| `warm-black` | `#111111` | `17, 17, 17` | Raised surfaces: cards, bands. |
+| `cream` | `#FAF7F1` | `250, 247, 241` | Headings. |
+| `body` | `#E0DAD0` | `224, 218, 208` | Body text. |
+| `gold` | `#CBA877` | `203, 168, 119` | Gold text and accents. |
+| `line` | `#FFFFFF` | `255, 255, 255` | Hairlines (used at low opacity). |
+
+## Contrast pairs
+
+Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
+
+| Text | Background | Theme | Ratio | Passes |
+| --- | --- | --- | --- | --- |
+| cream | charcoal | Dark theme | 18.52:1 | AAA |
+| body | charcoal | Dark theme | 14.24:1 | AAA |
+| gold | charcoal | Dark theme | 8.87:1 | AAA |
+| gold | warm-black | Dark theme | 8.46:1 | AAA |
+| cream | charcoal | Light theme | 15.75:1 | AAA |
+| body | charcoal | Light theme | 14.42:1 | AAA |
+| gold | charcoal | Light theme | 6.29:1 | AA |
+| gold | warm-black | Light theme | 5.61:1 | AA |

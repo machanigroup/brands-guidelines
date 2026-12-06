@@ -1,37 +1,55 @@
 # Svasa Homes — Color palette
 
-> Brand colors are placeholders — replace `primary`, `secondary`, and `accent`
-> with Svasa Homes's official values. Neutral and semantic colors are sensible
-> defaults; keep or adjust as needed. Hex/RGB are in code blocks for quick copy.
+> [!NOTE]
+> Exact values from the live website's code: [machanigroup/svasa-homes-website](https://github.com/machanigroup/svasa-homes-website) (`src/styles/global.css`, `public/logo/svasahomes.svg`).
+> Change a colour on the website and here together.
 
 ## Brand
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `primary` | `#000000` | `0, 0, 0` | Main brand color |
-| `primary-dark` | `#000000` | `0, 0, 0` | Hover / pressed states |
-| `primary-light` | `#000000` | `0, 0, 0` | Tints, backgrounds |
-| `secondary` | `#000000` | `0, 0, 0` | Supporting brand color |
-| `accent` | `#000000` | `0, 0, 0` | Highlights, CTAs |
+| `ink` | `#000000` | `0, 0, 0` | Night sky. Fixed black, any theme. |
+| `paper` | `#FAF8F2` | `250, 248, 242` | Fixed paper white, buttons on photos. |
+| `granite` | `#E4E6E3` | `228, 230, 227` | Granite: quiet fills. |
+| `stone` | `#6B6F6A` | `107, 111, 106` | Stone: secondary text on paper. |
+| `brass` | `#B0843A` | `176, 132, 58` | Brass: focus rings, button wipes, rules. |
+| `brass-light` | `#D9B26A` | `217, 178, 106` | Light brass: selection, button wipes on dark. |
+| `pool` | `#1F5F63` | `31, 95, 99` | Pool water: rare accent. |
+| `logo-grey` | `#4D4C47` | `77, 76, 71` | Logo lettering (switched to currentColor on the site). |
+| `logo-pink` | `#F05B78` | `240, 91, 120` | Logo leaf. |
+| `logo-saffron` | `#E5A939` | `229, 169, 57` | Logo leaf. |
+| `logo-green` | `#7CAF8B` | `124, 175, 139` | Logo leaf. |
 
-## Neutrals
-
-| Token | HEX | RGB | Usage |
-| --- | --- | --- | --- |
-| `white` | `#FFFFFF` | `255, 255, 255` | Backgrounds |
-| `gray-50` | `#F9FAFB` | `249, 250, 251` | Subtle backgrounds |
-| `gray-100` | `#F3F4F6` | `243, 244, 246` | Dividers, fills |
-| `gray-300` | `#D1D5DB` | `209, 213, 219` | Borders |
-| `gray-500` | `#6B7280` | `107, 114, 128` | Muted text |
-| `gray-700` | `#374151` | `55, 65, 81` | Body text |
-| `gray-900` | `#111827` | `17, 24, 39` | Headings |
-| `black` | `#000000` | `0, 0, 0` | Max contrast |
-
-## Semantic
+## Light theme
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `success` | `#16A34A` | `22, 163, 74` | Success states |
-| `warning` | `#F59E0B` | `245, 158, 11` | Warnings |
-| `error` | `#DC2626` | `220, 38, 38` | Errors |
-| `info` | `#2563EB` | `37, 99, 235` | Informational |
+| `canvas` | `#F3EFE5` | `243, 239, 229` | Eggshell page background. |
+| `fg` | `#1A1813` | `26, 24, 19` | Warm near-black text. |
+| `surface` | `#E8E2D4` | `232, 226, 212` | Cards and raised panels. |
+| `muted` | `#625C51` | `98, 92, 81` | Secondary text. |
+| `accent` | `#7D5C24` | `125, 92, 36` | Brass deepened for small text (4.5:1 or more on canvas and surface). |
+
+## Dark theme
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `canvas` | `#000000` | `0, 0, 0` | Page background. |
+| `fg` | `#F4F3EE` | `244, 243, 238` | Text. |
+| `surface` | `#141513` | `20, 21, 19` | Cards and raised panels. |
+| `muted` | `#9A9E96` | `154, 158, 150` | Secondary text. |
+| `accent` | `#D9B26A` | `217, 178, 106` | Brass for text on black. |
+
+## Contrast pairs
+
+Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
+
+| Text | Background | Theme | Ratio | Passes |
+| --- | --- | --- | --- | --- |
+| fg | canvas | Light theme | 15.45:1 | AAA |
+| muted | canvas | Light theme | 5.77:1 | AA |
+| accent | canvas | Light theme | 5.33:1 | AA |
+| accent | surface | Light theme | 4.74:1 | AA |
+| fg | canvas | Dark theme | 18.90:1 | AAA |
+| muted | canvas | Dark theme | 7.71:1 | AAA |
+| accent | canvas | Dark theme | 10.53:1 | AAA |

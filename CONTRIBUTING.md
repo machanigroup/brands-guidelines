@@ -1,12 +1,112 @@
 # Contributing to brands-assets
 
-## Adding a new brand
-1. Create `companies/<vertical>/<company-slug>/`.
-2. Run `bash scaffold.sh` (idempotent) or add the standard subfolders manually:
-   `logo/ colors/ typography/ imagery/ guidelines/`.
-3. Fill in `colors/palette.md`, drop logos in `logo/`, add a row to the index in `README.md`.
+Every change goes through a pull request, reviewed by the IT & Admin team (`.github/CODEOWNERS`). Run `bun test` before you push; CI runs it too.
 
-## Conventions
+## The structure
+
+Keep it exactly as it is:
+
+```text
+group/                                  Machani Group's own brand
+shared/{fonts,icons,templates}/         assets reused everywhere
+companies/<vertical>/<company>/         one folder per company
+  README.md                             quick reference, logo table, asset checklist, what is missing
+  logo/                                 SVG (source of truth) + PNG exports
+  colors/palette.md                     HEX + RGB + usage, and the checked contrast pairs
+  typography/README.md                  families, weights, sources, licences, stacks
+  typography/fonts/<family>/            font files with their licence (only when the licence allows)
+  imagery/                              photos, renders, hero images
+  guidelines/README.md                  type scale, heading rules, spacing, radius, motion, voice, imagery
+  tokens.json                           the same values, machine-readable
+skills/<brand>/SKILL.md                 the brand's rules for Claude
+skills/machani-brand/SKILL.md           the rules every brand shares
+```
+
 - Folders and files: lowercase, hyphenated, no spaces.
-- Logos: `<company>-logo-full.svg`, `<company>-mark.svg`, plus `-light` / `-dark`.
-- SVG is the source of truth; commit PNG exports alongside.
+- Logos: `<company>-logo-full.svg`, `<company>-mark.svg`, plus `-light` (for light backgrounds) and `-dark` (for dark backgrounds). SVG is the source of truth; commit a PNG export beside each (`rsvg-convert -w 1024 -o x.png x.svg`).
+- An empty folder keeps a `.gitkeep`.
+
+## Adding a new brand
+
+1. Add the company to `scripts/scaffold.sh` (its vertical's list and `display_name`), then run `bash scripts/scaffold.sh`. It is idempotent: it creates the folders and placeholder files for new brands and never overwrites a file that exists.
+2. Add a row to the brand index in `README.md`.
+3. Fill the folder as the brand's material arrives. A brand stays a scaffold until it has real values; don't invent a look.
+4. When the brand has a website, follow the next section.
+
+## Filling a brand from its website
+
+The website repository is the source: take values from its code, never from the live site.
+
+1. **Logos**: copy the SVG from the repository (`src/assets/`, `public/logo/` or an inline component). Crop only as the site crops; derive `-light` and `-dark` by changing the lettering's fill, and say so in the brand README. If only a PNG exists, commit it and list the missing SVG under "Missing". If the logo lives only in the CMS media bucket, list it as missing; ask the owner for the file. Never redraw a logo.
+2. **Colours**: from the CSS custom properties or the Tailwind `@theme`. Fixed colours go under Brand; theme colours under Light theme and Dark theme with the same token names. Add the text-on-background pairs the site uses to the contrast table.
+3. **Type**: family, weights, styles, source and licence in `typography/README.md`, and the site's font stacks. Commit font files only when the licence allows redistribution (SIL OFL, Apache): take them from [google/fonts](https://github.com/google/fonts) into `typography/fonts/<family>/` with `license-ofl.txt`. For commercial fonts write where they come from instead.
+4. **Guidelines**: type scale, the heading rules from the site's UI suite (balance, the four-word and 60% rules), spacing, radius, motion, voice and imagery, in `guidelines/README.md`.
+5. **Tokens**: write `tokens.json` (next section).
+6. **Skill**: add `skills/<company>/SKILL.md` (copy an existing one and change its content), and list it in `skills/README.md` and `skills/machani-brand/SKILL.md`.
+7. `bun test`.
+
+## Changing a brand
+
+Change every place the fact appears, in one pull request:
+
+| Change | Update |
+| --- | --- |
+| A colour | `tokens.json`, `colors/palette.md` (HEX, RGB and any contrast row), the skill, and the website |
+| A typeface or weight | `typography/README.md`, `tokens.json` (`font`, `typography`), font files, the skill |
+| A size, space, radius or motion value | `guidelines/README.md`, `tokens.json`, the skill |
+| A logo | the SVG, its PNG, the brand README's logo table, the skill's logo section |
+
+The tests fail when `palette.md` and `tokens.json` disagree, when a stated contrast ratio is wrong or below 4.5:1, or when a skill names a colour or typeface that `tokens.json` does not have.
+
+## tokens.json
+
+The [W3C design-tokens format](https://www.designtokens.org/tr/drafts/format/): groups of tokens, each with `$value`, `$type` (on the token or a group above it) and `$description`.
+
+| Group | `$type` | Notes |
+| --- | --- | --- |
+| `color.brand`, `color.light`, `color.dark` | `color` | Lowercase `#rrggbb`. Light and dark have the same names. |
+| `font` | `fontFamily` | The site's stack, as a list. |
+| `typography` | `typography` | `fontFamily` is a reference such as `{font.sans}`. |
+| `spacing`, `radius` | `dimension` | A CSS length, or a CSS expression (`clamp()`, `min()`, `max()`, `calc()`) for fluid values: our one extension to the format. |
+| `motion` | `cubicBezier` or `duration` | Name curves `ease-*` and durations `duration-*`. |
+
+A brand whose website starts in the dark theme sets `"$extensions": { "com.machanigroup": { "defaultTheme": "dark" } }`.
+
+## How tokens reach the websites
+
+```mermaid
+flowchart LR
+  folder["Brand folder<br/>palette.md, typography, guidelines"] --> tokens["tokens.json"]
+  tokens --> build["bun run build"]
+  build --> dist["dist/&lt;brand&gt;/<br/>tokens.css, theme.css,<br/>tailwind-preset.js, fonts.css"]
+  dist --> pkg["@machanigroup/brand-guidelines<br/>(tag vX.Y.Z)"]
+  pkg --> kit["astro-site-kit"]
+  pkg --> sites["Company websites"]
+  tokens --> skills["skills/&lt;brand&gt;"]
+```
+
+- `bun run build` writes `dist/<brand>/` (not committed): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme`, a class or the device setting), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts and their licences.
+- A website or the kit depends on a tagged release and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
+- The websites still carry their own copies of these values today. Moving a site onto the package is a change in that site's repository, checked by its own UI suite.
+
+## Releasing
+
+1. Merge the brand changes to `main`.
+2. In a pull request, bump `version` in `package.json` (semver: a new brand or token is a minor release; a renamed or removed token is a major one) and merge it.
+3. Tag the merge commit and push the tag:
+
+   ```sh
+   git switch main && git pull
+   git tag v0.2.0 && git push origin v0.2.0
+   ```
+
+4. The Publish workflow runs the tests, builds and publishes `@machanigroup/brand-guidelines` to GitHub Packages. It fails if the tag and `package.json` disagree.
+5. Websites update their dependency to the new tag:
+
+   ```sh
+   bun add github:machanigroup/brands-guidelines#v0.2.0
+   ```
+
+   or, from GitHub Packages (needs an `.npmrc` with `@machanigroup:registry=https://npm.pkg.github.com` and a token with `read:packages`): `bun add @machanigroup/brand-guidelines@0.2.0`.
+
+Never publish to the public npm registry.

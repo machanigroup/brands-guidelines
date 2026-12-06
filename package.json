@@ -1,0 +1,34 @@
+{
+  "name": "@machanigroup/brand-guidelines",
+  "version": "0.1.0",
+  "description": "Machani Group brand tokens, fonts and guidelines for the group and its companies.",
+  "type": "module",
+  "packageManager": "bun@1.4.5",
+  "engines": {
+    "bun": ">=1.4.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/machanigroup/brands-guidelines.git"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "files": [
+    "dist",
+    "group/tokens.json",
+    "companies/*/*/tokens.json",
+    "skills"
+  ],
+  "exports": {
+    "./index.json": "./dist/index.json",
+    "./*": "./dist/*"
+  },
+  "scripts": {
+    "build": "bun scripts/build.ts",
+    "test": "bun test",
+    "prepare": "bun scripts/build.ts",
+    "prepublishOnly": "bun test && bun scripts/build.ts"
+  },
+  "license": "UNLICENSED"
+}

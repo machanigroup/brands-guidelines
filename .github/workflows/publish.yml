@@ -1,8 +1,9 @@
 name: Publish
 
+# Releases don't need Actions: `bun run release` tags and attaches the built tarball to a GitHub release (README,
+# "Releasing"). This workflow only publishes a tag to GitHub Packages, when someone runs it by hand on that tag.
 on:
-  push:
-    tags: ["v*"]
+  workflow_dispatch:
 
 permissions:
   contents: read

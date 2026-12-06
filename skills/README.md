@@ -12,6 +12,7 @@ Skills that teach Claude (Claude Code, the Agent SDK and claude.ai) each brand's
 | [`azara-beach-house`](azara-beach-house/SKILL.md) | Azara Beach House ([`companies/hospitality/azara-beach-house/`](../companies/hospitality/azara-beach-house/)) |
 | [`regalium`](regalium/SKILL.md) | Regalium by Svasa ([`companies/real-estate/regalium/`](../companies/real-estate/regalium/)) |
 | [`xarpie-labs`](xarpie-labs/SKILL.md) | Xarpie Labs ([`companies/venture-studios/xarpie-labs/`](../companies/venture-studios/xarpie-labs/)) |
+| [`starter`](starter/SKILL.md) | Starter, the neutral placeholder brand of astro-site-starter ([`shared/templates/starter/`](../shared/templates/starter/)) |
 
 ## Install
 

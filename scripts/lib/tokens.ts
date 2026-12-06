@@ -53,11 +53,45 @@ export function validate(tree: unknown): string[] {
     }
   };
   checkNames(root, []);
+  if ('$extensions' in root) problems.push(...checkExtensions(root.$extensions));
   const tokens = flatten(root);
   for (const t of tokens.values()) {
     if (!t.type) { problems.push(`${t.path}: no $type (on the token or a group above it)`); continue; }
     problems.push(...checkValue(t.type, t.value, tokens).map((p) => `${t.path}: ${p}`));
   }
+  return problems;
+}
+
+/**
+ * The brand's rules for the sites' UI suite, in `$extensions["com.machanigroup"]`, as astro-site-kit's `brand` option
+ * reads them (0.11.0, src/brand.ts BrandRules): defaultTheme, headings.shortWords, headings.lastWordRatio and tapTarget
+ * (a number of CSS px).
+ */
+export const RULE_KEYS = ['defaultTheme', 'headings', 'tapTarget'];
+export function checkExtensions(ext: unknown): string[] {
+  if (!ext || typeof ext !== 'object' || Array.isArray(ext)) return ['$extensions must be an object'];
+  const ours = (ext as Record<string, unknown>)['com.machanigroup'];
+  if (ours === undefined) return [];
+  const at = '$extensions.com.machanigroup';
+  if (!ours || typeof ours !== 'object' || Array.isArray(ours)) return [`${at} must be an object`];
+  const r = ours as Record<string, unknown>;
+  const problems: string[] = [];
+  for (const key of Object.keys(r)) if (!RULE_KEYS.includes(key)) problems.push(`${at}.${key}: unknown rule (the kit reads ${RULE_KEYS.join(', ')})`);
+  if ('defaultTheme' in r && r.defaultTheme !== 'light' && r.defaultTheme !== 'dark') problems.push(`${at}.defaultTheme: "${r.defaultTheme}" is not light or dark`);
+  if ('headings' in r) {
+    const h = r.headings;
+    if (!h || typeof h !== 'object' || Array.isArray(h)) problems.push(`${at}.headings must be an object`);
+    else {
+      const { shortWords, lastWordRatio, ...other } = h as Record<string, unknown>;
+      for (const key of Object.keys(other)) problems.push(`${at}.headings.${key}: unknown rule (shortWords, lastWordRatio)`);
+      if (shortWords !== undefined && !(Number.isInteger(shortWords) && (shortWords as number) >= 1))
+        problems.push(`${at}.headings.shortWords: ${JSON.stringify(shortWords)} is not a whole number of words, 1 or more`);
+      if (lastWordRatio !== undefined && !(typeof lastWordRatio === 'number' && lastWordRatio > 0 && lastWordRatio <= 1))
+        problems.push(`${at}.headings.lastWordRatio: ${JSON.stringify(lastWordRatio)} is not a share above 0 and up to 1`);
+    }
+  }
+  if ('tapTarget' in r && !(typeof r.tapTarget === 'number' && r.tapTarget >= 24 && r.tapTarget <= 96))
+    problems.push(`${at}.tapTarget: ${JSON.stringify(r.tapTarget)} is not a number of px from 24 to 96 (write 40, not "40px")`);
   return problems;
 }
 

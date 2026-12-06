@@ -16,8 +16,11 @@ Every company keeps its own look; these rules hold for all of them. Load the com
 | Azara Beach House | `azara-beach-house` | `companies/hospitality/azara-beach-house/` |
 | Regalium by Svasa | `regalium` | `companies/real-estate/regalium/` |
 | Xarpie Labs | `xarpie-labs` | `companies/venture-studios/xarpie-labs/` |
+| Starter (template placeholder, no company) | `starter` | `shared/templates/starter/` |
 
 Companies without a skill have only a scaffold (placeholder palette); don't invent their look. Ask the owner.
+
+`starter` is the neutral brand of astro-site-starter (system fonts, neutral greys, one accent). It is no company's look: a company website names its own brand before it goes live.
 
 ## Where brand facts live
 
@@ -26,6 +29,7 @@ machanigroup/brands-guidelines is the source of truth. Its structure is fixed; k
 ```text
 group/                                  Machani Group's own brand
 shared/{fonts,icons,templates}/         assets reused everywhere
+shared/templates/starter/               the neutral template brand (same layout as a company, no logo or fonts)
 companies/<vertical>/<company>/         one folder per company
   logo/                                 SVG (source of truth) + PNG: -full, -mark, -light, -dark
   colors/palette.md                     HEX + RGB + usage, and the checked contrast pairs
@@ -45,11 +49,14 @@ companies/<vertical>/<company>/         one folder per company
 
 ## Using the values in code
 
-Install the package (GitHub Packages, or a git dependency) and import the built files instead of copying values:
+Install the package from a release's tarball (each GitHub release has the built package attached) and import the built files instead of copying values:
 
 ```sh
-bun add github:machanigroup/brands-guidelines#v0.1.0
+gh release download v0.2.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.2.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.2.0.tgz
 ```
+
+Sites made from astro-site-starter run `bun run brand:vendor v0.2.0` instead.
 
 ```css
 @import "@machanigroup/brand-guidelines/svasa-homes/tokens.css";   /* custom properties */
@@ -57,6 +64,8 @@ bun add github:machanigroup/brands-guidelines#v0.1.0
 ```
 
 Tailwind v4 sites import `<brand>/theme.css` instead of `tokens.css`; Tailwind v3 sites add `<brand>/tailwind-preset.js` to `presets`.
+
+Every brand's `tokens.json` also carries the sites' UI-suite thresholds in `$extensions["com.machanigroup"]`, which astro-site-kit's `brand` option reads: `headings.shortWords` (4), `headings.lastWordRatio` (0.6) and `tapTarget` (40, a number of px), beside `defaultTheme`. The tests fail on a misspelt rule or a value such as `"40px"`.
 
 ## Rules every website shares
 

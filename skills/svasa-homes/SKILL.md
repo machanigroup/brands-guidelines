@@ -69,6 +69,30 @@ Default theme: light.
 | `muted` | `#9A9E96` | `154, 158, 150` | Secondary text. |
 | `accent` | `#D9B26A` | `217, 178, 106` | Brass for text on black. |
 
+### Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `canvas` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `canvas` | `#000000` | `0, 0, 0` | The dark theme's canvas. |
+| `fg` | `#F4F3EE` | `244, 243, 238` | The dark theme's fg. |
+| `surface` | `#141513` | `20, 21, 19` | The dark theme's surface. |
+| `muted` | `#9A9E96` | `154, 158, 150` | The dark theme's muted. |
+| `accent` | `#D9B26A` | `217, 178, 106` | The dark theme's accent. |
+
+### Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `canvas` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `canvas` | `#F3EFE5` | `243, 239, 229` | The light theme's canvas. |
+| `fg` | `#1A1813` | `26, 24, 19` | The light theme's fg. |
+| `surface` | `#E8E2D4` | `232, 226, 212` | The light theme's surface. |
+| `muted` | `#625C51` | `98, 92, 81` | The light theme's muted. |
+| `accent` | `#7D5C24` | `125, 92, 36` | The light theme's accent. |
+
 ### Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -206,6 +230,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 `companies/real-estate/svasa-homes/tokens.json` is in the W3C design-tokens format: groups of tokens, each with `$value`, a `$type` (on the token or its group) and a `$description`. Groups: `color`, `font`, `typography`, `spacing`, `radius`, `motion`. Fluid sizes are CSS strings (`clamp()`); `{font.sans}` style values are references to another token.
 
 - Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.light.canvas` is `#f3efe5`.
+- Inverted sections: `color.inverted.light.*` is a band on a light page and `color.inverted.dark.*` a band on a dark page (references to the other theme). They are `--color-inverted-*` in CSS; put `class="tone-inverted"` (or `data-tone="inverted"`) on a section to remap its `--color-*` roles to them. Never copy the hex values into a site.
 - In CSS, use the built package rather than copying values: `@machanigroup/brand-guidelines/svasa-homes/tokens.css` (custom properties), `/svasa-homes/theme.css` (Tailwind v4), `/svasa-homes/tailwind-preset.js` (Tailwind v3) and `/svasa-homes/fonts.css` (bundled fonts).
 - Property names: `color.brand.x` is `--color-brand-x`; theme colours are `--color-x`; `--font-x`, `--text-x` (with `--line-height`, `--letter-spacing`, `--font-weight` and `--font-family` suffixes), `--spacing-x`, `--radius-x`, `--ease-x` and `--duration-x`.
 - To read a value in a script: `jq '.color.light["canvas"].\$value' companies/real-estate/svasa-homes/tokens.json`.

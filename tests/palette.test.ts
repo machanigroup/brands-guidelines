@@ -2,8 +2,8 @@ import { describe, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brands, ROOT } from '../scripts/lib/brands';
-import { contrastRatio, hexToRgb, parsePalette } from '../scripts/lib/palette';
-import { flatten } from '../scripts/lib/tokens';
+import { contrastRatio, GROUPS, hexToRgb, parsePalette } from '../scripts/lib/palette';
+import { flatten, resolve } from '../scripts/lib/tokens';
 
 for (const brand of brands()) {
   describe(`${brand.dir}/colors/palette.md`, () => {
@@ -11,13 +11,13 @@ for (const brand of brands()) {
     const tokens = flatten(JSON.parse(readFileSync(join(ROOT, brand.dir, 'tokens.json'), 'utf8')));
     const colourTokens = [...tokens.values()].filter((t) => t.type === 'color');
 
-    test('lists every colour in tokens.json, with the same HEX', () => {
+    test('lists every colour in tokens.json, with the same HEX (a reference as the colour it points at)', () => {
       const listed = colors.map((c) => `color.${c.group}.${c.token} ${c.hex.toLowerCase()}`).sort();
-      expect(listed).toEqual(colourTokens.map((t) => `${t.path} ${t.value}`).sort());
+      expect(listed).toEqual(colourTokens.map((t) => `${t.path} ${resolve(t.value, tokens)}`).sort());
     });
     test('writes HEX in capitals and RGB that matches it', () => {
       for (const c of colors) {
-        expect(c.hex).toMatch(/^#[0-9A-F]{6}$/);
+        expect(c.hex).toMatch(/^#[0-9A-F]{6}([0-9A-F]{2})?$/);
         expect(c.rgb, c.token).toBe(hexToRgb(c.hex).join(', '));
       }
     });
@@ -26,11 +26,10 @@ for (const brand of brands()) {
     });
     test('states contrast ratios that match the colours', () => {
       expect(contrast.length).toBeGreaterThan(0);
-      const group = (theme: string) => ({ Brand: 'brand', 'Light theme': 'light', 'Dark theme': 'dark' })[theme];
       for (const row of contrast) {
-        const g = group(row.theme);
-        const fg = tokens.get(`color.${g}.${row.text}`)?.value as string;
-        const bg = tokens.get(`color.${g}.${row.background}`)?.value as string;
+        const g = GROUPS[row.theme];
+        const fg = resolve(tokens.get(`color.${g}.${row.text}`)?.value, tokens) as string;
+        const bg = resolve(tokens.get(`color.${g}.${row.background}`)?.value, tokens) as string;
         expect(fg && bg, `${row.text} on ${row.background} (${row.theme})`).toBeTruthy();
         expect(Math.abs(contrastRatio(fg, bg) - row.ratio), `${row.text} on ${row.background}`).toBeLessThan(0.006);
       }

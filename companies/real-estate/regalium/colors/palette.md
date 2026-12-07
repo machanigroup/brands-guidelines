@@ -9,6 +9,9 @@
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
 | `navy` | `#010F1A` | `1, 15, 26` | Inverted bands and the location hero. |
+| `gold` | `#BB924D` | `187, 146, 77` | Gold that stays the same in both themes: header, hero and journal eyebrows, pills and ornaments (2.6:1 on white: not small text on light backgrounds). |
+| `gold-light` | `#DBB477` | `219, 180, 119` | Gold text on navy, in both themes. |
+| `white` | `#FFFFFF` | `255, 255, 255` | Text on navy, in both themes. |
 
 ## Light theme
 
@@ -38,6 +41,19 @@
 | `year-idle` | `#AAA59D` | `170, 165, 157` | Idle years. |
 | `lead-copy` | `#F2EEE7` | `242, 238, 231` | Lead paragraphs. |
 
+## Inverted
+
+One band, whatever the theme. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted` in `tokens.json`); `paper` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#010F1A` | `1, 15, 26` | Band background: navy. |
+| `brand` | `#FFFFFF` | `255, 255, 255` | Brand text: white. |
+| `ink` | `#FFFFFF` | `255, 255, 255` | Default text: white. |
+| `body-copy` | `#FFFFFFD9` | `255, 255, 255, 0.85` | Body copy: white at 85%. |
+| `lead-copy` | `#FFFFFF` | `255, 255, 255` | Lead paragraphs: white. |
+| `gold-ink` | `#DBB477` | `219, 180, 119` | Gold small text: light gold. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -51,3 +67,6 @@ Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 fo
 | ink | surface | Dark theme | 15.49:1 | AAA |
 | body-copy | surface | Dark theme | 12.50:1 | AAA |
 | gold-ink | paper | Dark theme | 8.09:1 | AAA |
+| ink | paper | Inverted | 19.36:1 | AAA |
+| body-copy | paper | Inverted | 13.95:1 | AAA |
+| gold-ink | paper | Inverted | 9.96:1 | AAA |

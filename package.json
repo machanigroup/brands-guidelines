@@ -1,6 +1,6 @@
 {
   "name": "@machanigroup/brand-guidelines",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Machani Group brand tokens, fonts and guidelines for the group and its companies.",
   "type": "module",
   "packageManager": "bun@1.4.5",

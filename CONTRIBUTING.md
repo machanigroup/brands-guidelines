@@ -64,7 +64,8 @@ The [W3C design-tokens format](https://www.designtokens.org/tr/drafts/format/): 
 
 | Group | `$type` | Notes |
 | --- | --- | --- |
-| `color.brand`, `color.light`, `color.dark` | `color` | Lowercase `#rrggbb`. Light and dark have the same names. |
+| `color.brand`, `color.light`, `color.dark` | `color` | Lowercase `#rrggbb` (`#rrggbbaa` for a colour with transparency). Light and dark have the same names. Brand colours are the same in every theme. |
+| `color.inverted` | `color` | Inverted section bands (below). |
 | `font` | `fontFamily` | The site's stack, as a list. |
 | `typography` | `typography` | `fontFamily` is a reference such as `{font.sans}`. |
 | `spacing`, `radius` | `dimension` | A CSS length, or a CSS expression (`clamp()`, `min()`, `max()`, `calc()`) for fluid values: our one extension to the format. |
@@ -85,6 +86,21 @@ The [W3C design-tokens format](https://www.designtokens.org/tr/drafts/format/): 
 
 Every brand sets the heading rules and the tap target; the tests check them, and reject a misspelt rule (the kit would ignore it silently).
 
+### Inverted section bands
+
+`color.inverted` holds the colours a section band set to Inverted takes, under the same role names as the page's colours. A role is either per theme (`color.inverted.light.<role>` is the band on a light page, `color.inverted.dark.<role>` on a dark one; usually a reference to the other theme, such as `{color.dark.canvas}`) or one value for every theme (`color.inverted.<role>`). The group's `$extensions["com.machanigroup"]` names the roles that paint the band:
+
+```json
+"inverted": {
+  "$type": "color",
+  "$extensions": { "com.machanigroup": { "background": "canvas", "text": "fg" } },
+  "light": { "canvas": { "$value": "{color.dark.canvas}" }, "fg": { "$value": "{color.dark.fg}" } },
+  "dark": { "canvas": { "$value": "{color.light.canvas}" }, "fg": { "$value": "{color.light.fg}" } }
+}
+```
+
+The build writes `--color-inverted-<role>` (in the theme blocks when per theme) and a `.tone-inverted, [data-tone="inverted"]` helper in `@layer components` that sets each `--color-<role>` to `var(--color-inverted-<role>)` and paints the band's background and text. List the band's colours in `palette.md` under "Inverted on light" and "Inverted on dark" (or "Inverted"), with resolved HEX values, and add their contrast pairs (Theme "Inverted"). Take the values from the site's own `.tone-inverted` rules.
+
 ## Template brands
 
 `shared/templates/<name>/` holds neutral brands for templates, with a company folder's layout (no logo, and fonts only when they are bundled) and a skill. `starter` is astro-site-starter's placeholder: system fonts, neutral greys, one accent, AA contrast in both themes. Never give a template brand a company's look; a company gets its own brand.
@@ -103,7 +119,7 @@ flowchart LR
 ```
 
 - `bun run build` writes `dist/<brand>/` (not committed; each release attaches it, packed, to the GitHub release): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme`, a class or the device setting), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts and their licences.
-- A website or the kit vendors a release's tarball and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
+- A website or the kit vendors a release's tarball and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--color-inverted-*` (Inverted section bands; the `.tone-inverted` helper), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
 - The websites still carry their own copies of these values today. Moving a site onto the package is a change in that site's repository, checked by its own UI suite.
 
 ## Releasing
@@ -121,11 +137,11 @@ Releases don't need GitHub Actions. The built package is a tarball attached to t
    ```
 
    It refuses to run off `main`, with local changes, behind `origin/main`, or when the version's tag or release exists at another commit. Then it runs the tests, builds `dist/`, packs `release/machanigroup-brand-guidelines-<version>.tgz`, tags `v<version>`, pushes the tag and creates the GitHub release with the tarball and notes (the commits since the last tag, the checksum, how to install). Run again after a failure: a tag it already pushed at the same commit is reused.
-4. Sites move to the release: `bun run brand:vendor v0.2.0` in astro-site-starter and the sites made from it, or
+4. Sites move to the release: `bun run brand:vendor v0.3.0` in astro-site-starter and the sites made from it, or
 
    ```sh
-   gh release download v0.2.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.2.0.tgz' -D vendor
-   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.2.0.tgz
+   gh release download v0.3.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.3.0.tgz' -D vendor
+   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.3.0.tgz
    ```
 
 The Publish workflow (GitHub Packages) no longer runs on tags. Run it by hand on a tag if a site ever needs the registry.

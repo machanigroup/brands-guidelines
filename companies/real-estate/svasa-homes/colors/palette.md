@@ -40,6 +40,30 @@
 | `muted` | `#9A9E96` | `154, 158, 150` | Secondary text. |
 | `accent` | `#D9B26A` | `217, 178, 106` | Brass for text on black. |
 
+## Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `canvas` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `canvas` | `#000000` | `0, 0, 0` | The dark theme's canvas. |
+| `fg` | `#F4F3EE` | `244, 243, 238` | The dark theme's fg. |
+| `surface` | `#141513` | `20, 21, 19` | The dark theme's surface. |
+| `muted` | `#9A9E96` | `154, 158, 150` | The dark theme's muted. |
+| `accent` | `#D9B26A` | `217, 178, 106` | The dark theme's accent. |
+
+## Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `canvas` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `canvas` | `#F3EFE5` | `243, 239, 229` | The light theme's canvas. |
+| `fg` | `#1A1813` | `26, 24, 19` | The light theme's fg. |
+| `surface` | `#E8E2D4` | `232, 226, 212` | The light theme's surface. |
+| `muted` | `#625C51` | `98, 92, 81` | The light theme's muted. |
+| `accent` | `#7D5C24` | `125, 92, 36` | The light theme's accent. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.

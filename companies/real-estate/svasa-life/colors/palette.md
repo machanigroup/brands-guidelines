@@ -42,6 +42,28 @@
 | `bar` | `#141414` | `20, 20, 20` | Bottom bar background. |
 | `bar-edge` | `#2B2B2B` | `43, 43, 43` | Bottom bar border. |
 
+## Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `paper` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#0D0D0D` | `13, 13, 13` | The dark theme's paper. |
+| `ink` | `#FFFFFF` | `255, 255, 255` | The dark theme's ink. |
+| `muted` | `#A6A6A6` | `166, 166, 166` | The dark theme's muted. |
+| `hairline` | `#2B2B2B` | `43, 43, 43` | The dark theme's hairline. |
+
+## Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `paper` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#FFFFFF` | `255, 255, 255` | The light theme's paper. |
+| `ink` | `#000000` | `0, 0, 0` | The light theme's ink. |
+| `muted` | `#666666` | `102, 102, 102` | The light theme's muted. |
+| `hairline` | `#E5E5E5` | `229, 229, 229` | The light theme's hairline. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.

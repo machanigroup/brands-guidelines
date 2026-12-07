@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cssVar } from '../scripts/build';
 import { brands, ROOT } from '../scripts/lib/brands';
-import { checkExtensions, flatten, validate } from '../scripts/lib/tokens';
+import { checkExtensions, flatten, invertedBand, validate } from '../scripts/lib/tokens';
 
 /** Every brand with a deployed CMS website has tokens. */
 const DEPLOYED = ['machanigroup', 'svasa-life', 'svasa-homes', 'tresa-motors', 'azara-beach-house', 'regalium', 'xarpie-labs'];
@@ -22,7 +22,7 @@ for (const brand of brands()) {
     test('gives one CSS custom property per token (no two collide)', () => {
       const names = new Map<string, string>();
       for (const t of flatten(tree).values()) {
-        if (t.path.startsWith('color.dark.')) continue; // the dark theme re-sets the light theme's properties on purpose
+        if (/^color\.(inverted\.)?dark\./.test(t.path)) continue; // the dark theme re-sets the light theme's properties on purpose
         const name = cssVar(t.path);
         expect(names.get(name), `${t.path} and ${names.get(name)} are both ${name}`).toBeUndefined();
         names.set(name, t.path);
@@ -35,6 +35,19 @@ for (const brand of brands()) {
     test('the dark theme sets the same colours as the light theme', () => {
       const keys = (g: string) => Object.keys(tree.color[g] ?? {}).filter((k) => !k.startsWith('$')).sort();
       if (tree.color.light || tree.color.dark) expect(keys('dark')).toEqual(keys('light'));
+    });
+    test('has colours for Inverted section bands, painted by two of its roles', () => {
+      const band = invertedBand(tree);
+      expect(band, 'color.inverted').toBeDefined();
+      expect(band?.roles).toContain(band?.background);
+      expect(band?.roles).toContain(band?.text);
+    });
+    test("a themed band is the other theme's colours, unless it says otherwise", () => {
+      const inv = tree.color.inverted;
+      if (!inv?.light) return;
+      for (const [theme, other] of [['light', 'dark'], ['dark', 'light']])
+        for (const [role, t] of Object.entries(inv[theme]).filter(([k]) => !k.startsWith('$')))
+          expect((t as { $value: string }).$value, `color.inverted.${theme}.${role}`).toBe(`{color.${other}.${role}}`);
     });
   });
 }
@@ -62,6 +75,56 @@ describe('$extensions["com.machanigroup"]', () => {
 });
 
 const baseTree = { color: { $type: 'color', ink: { $value: '#000000' } }, font: { $type: 'fontFamily', sans: { $value: ['Inter'] } }, radius: { $type: 'dimension', none: { $value: '0' } }, motion: { fast: { $type: 'duration', $value: '200ms' } } };
+
+type Tok = { $value: string };
+interface InvertedTree { $extensions?: Record<string, Record<string, string>>; light: Record<string, Tok>; dark: Record<string, Tok>; [role: string]: unknown }
+interface ThemedTree { color: { $type: string; light?: Record<string, Tok>; dark?: Record<string, Tok>; inverted: InvertedTree } }
+
+describe('color.inverted', () => {
+  const themed = (): ThemedTree => ({
+    ...structuredClone(baseTree),
+    color: {
+      $type: 'color',
+      light: { bg: { $value: '#ffffff' }, fg: { $value: '#000000' } },
+      dark: { bg: { $value: '#000000' }, fg: { $value: '#ffffff' } },
+      inverted: { $extensions: { 'com.machanigroup': { background: 'bg', text: 'fg' } }, light: { bg: { $value: '{color.dark.bg}' }, fg: { $value: '{color.dark.fg}' } }, dark: { bg: { $value: '{color.light.bg}' }, fg: { $value: '{color.light.fg}' } } },
+    },
+  });
+  test('accepts themed and stable roles', () => {
+    expect(validate(themed())).toEqual([]);
+    const t = themed();
+    t.color.inverted.rule = { $value: '#0000001a' };
+    expect(validate(t)).toEqual([]);
+  });
+  test('accepts #rrggbbaa', () => expect(validate({ ...structuredClone(baseTree), color: { $type: 'color', ink: { $value: '#ffffffd9' } } })).toEqual([]));
+  test('rejects light and dark with different roles', () => {
+    const t = themed();
+    delete t.color.inverted.dark.fg;
+    expect(validate(t).join()).toContain('must set the same roles');
+  });
+  test('rejects a role set both ways', () => {
+    const t = themed();
+    t.color.inverted.bg = { $value: '#123456' };
+    expect(validate(t).join()).toContain('both for every theme and per theme');
+  });
+  test('rejects per-theme roles in a brand without themes', () => {
+    const t = themed();
+    delete t.color.light;
+    delete t.color.dark;
+    t.color.inverted.light = { bg: { $value: '#000000' } };
+    t.color.inverted.dark = { bg: { $value: '#ffffff' } };
+    expect(validate(t).join()).toContain("need the brand's own color.light and color.dark");
+  });
+  test('needs the background and text roles, and only those', () => {
+    const t = themed();
+    t.color.inverted.$extensions = { 'com.machanigroup': { background: 'canvas', text: 'fg', border: 'fg' } };
+    const p = validate(t).join();
+    expect(p).toContain('"canvas" is not one of the band\'s roles');
+    expect(p).toContain('border: unknown');
+    delete t.color.inverted.$extensions;
+    expect(validate(t).join()).toContain("must name the band's background and text roles");
+  });
+});
 
 describe('validate', () => {
   const base = { color: { $type: 'color', ink: { $value: '#000000' } }, font: { $type: 'fontFamily', sans: { $value: ['Inter'] } }, radius: { $type: 'dimension', none: { $value: '0' } }, motion: { fast: { $type: 'duration', $value: '200ms' } } };

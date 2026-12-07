@@ -69,6 +69,28 @@ Default theme: light.
 | `bar` | `#141414` | `20, 20, 20` | Bottom bar background. |
 | `bar-edge` | `#2B2B2B` | `43, 43, 43` | Bottom bar border. |
 
+### Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `paper` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#0D0D0D` | `13, 13, 13` | The dark theme's paper. |
+| `ink` | `#FFFFFF` | `255, 255, 255` | The dark theme's ink. |
+| `muted` | `#A6A6A6` | `166, 166, 166` | The dark theme's muted. |
+| `hairline` | `#2B2B2B` | `43, 43, 43` | The dark theme's hairline. |
+
+### Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `paper` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#FFFFFF` | `255, 255, 255` | The light theme's paper. |
+| `ink` | `#000000` | `0, 0, 0` | The light theme's ink. |
+| `muted` | `#666666` | `102, 102, 102` | The light theme's muted. |
+| `hairline` | `#E5E5E5` | `229, 229, 229` | The light theme's hairline. |
+
 ### Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -195,6 +217,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 `companies/real-estate/svasa-life/tokens.json` is in the W3C design-tokens format: groups of tokens, each with `$value`, a `$type` (on the token or its group) and a `$description`. Groups: `color`, `font`, `typography`, `spacing`, `radius`, `motion`. Fluid sizes are CSS strings (`clamp()`); `{font.sans}` style values are references to another token.
 
 - Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.light.paper` is `#ffffff`.
+- Inverted sections: `color.inverted.light.*` is a band on a light page and `color.inverted.dark.*` a band on a dark page (references to the other theme). They are `--color-inverted-*` in CSS; put `class="tone-inverted"` (or `data-tone="inverted"`) on a section to remap its `--color-*` roles to them. Never copy the hex values into a site.
 - In CSS, use the built package rather than copying values: `@machanigroup/brand-guidelines/svasa-life/tokens.css` (custom properties), `/svasa-life/theme.css` (Tailwind v4), `/svasa-life/tailwind-preset.js` (Tailwind v3) and `/svasa-life/fonts.css` (bundled fonts).
 - Property names: `color.brand.x` is `--color-brand-x`; theme colours are `--color-x`; `--font-x`, `--text-x` (with `--line-height`, `--letter-spacing`, `--font-weight` and `--font-family` suffixes), `--spacing-x`, `--radius-x`, `--ease-x` and `--duration-x`.
 - To read a value in a script: `jq '.color.light["paper"].\$value' companies/real-estate/svasa-life/tokens.json`.

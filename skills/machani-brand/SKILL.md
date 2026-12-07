@@ -52,11 +52,11 @@ companies/<vertical>/<company>/         one folder per company
 Install the package from a release's tarball (each GitHub release has the built package attached) and import the built files instead of copying values:
 
 ```sh
-gh release download v0.2.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.2.0.tgz' -D vendor
-bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.2.0.tgz
+gh release download v0.3.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.3.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.3.0.tgz
 ```
 
-Sites made from astro-site-starter run `bun run brand:vendor v0.2.0` instead.
+Sites made from astro-site-starter run `bun run brand:vendor v0.3.0` instead.
 
 ```css
 @import "@machanigroup/brand-guidelines/svasa-homes/tokens.css";   /* custom properties */
@@ -66,6 +66,14 @@ Sites made from astro-site-starter run `bun run brand:vendor v0.2.0` instead.
 Tailwind v4 sites import `<brand>/theme.css` instead of `tokens.css`; Tailwind v3 sites add `<brand>/tailwind-preset.js` to `presets`.
 
 Every brand's `tokens.json` also carries the sites' UI-suite thresholds in `$extensions["com.machanigroup"]`, which astro-site-kit's `brand` option reads: `headings.shortWords` (4), `headings.lastWordRatio` (0.6) and `tapTarget` (40, a number of px), beside `defaultTheme`. The tests fail on a misspelt rule or a value such as `"40px"`.
+
+### Inverted sections
+
+A section band set to Inverted (`class="tone-inverted"` or `data-tone="inverted"`) takes the colours in `color.inverted` of the brand's `tokens.json`, so no site copies them as hex values:
+
+- `--color-inverted-<role>`: the band's colour for each role, following the page's theme. Most brands use the other theme's colours (`color.inverted.light` is the band on a light page, `color.inverted.dark` on a dark one); Regalium and Tresa Motors have one band for every theme.
+- The built `tokens.css` and `theme.css` include a `.tone-inverted, [data-tone="inverted"]` helper (in `@layer components`) that sets each `--color-<role>` to its inverted value inside the band and paints its background and text, so utilities such as `bg-surface` and `text-muted` follow the band.
+- Colours that must stay the same in both themes are `color.brand.*` (`--color-brand-*`), for example Regalium's `--color-brand-gold`.
 
 ## Rules every website shares
 

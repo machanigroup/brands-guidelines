@@ -33,6 +33,9 @@ Default theme: light.
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
 | `navy` | `#010F1A` | `1, 15, 26` | Inverted bands and the location hero. |
+| `gold` | `#BB924D` | `187, 146, 77` | Gold that stays the same in both themes: header, hero and journal eyebrows, pills and ornaments (2.6:1 on white: not small text on light backgrounds). |
+| `gold-light` | `#DBB477` | `219, 180, 119` | Gold text on navy, in both themes. |
+| `white` | `#FFFFFF` | `255, 255, 255` | Text on navy, in both themes. |
 
 ### Light theme
 
@@ -62,6 +65,19 @@ Default theme: light.
 | `year-idle` | `#AAA59D` | `170, 165, 157` | Idle years. |
 | `lead-copy` | `#F2EEE7` | `242, 238, 231` | Lead paragraphs. |
 
+### Inverted
+
+One band, whatever the theme. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted` in `tokens.json`); `paper` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#010F1A` | `1, 15, 26` | Band background: navy. |
+| `brand` | `#FFFFFF` | `255, 255, 255` | Brand text: white. |
+| `ink` | `#FFFFFF` | `255, 255, 255` | Default text: white. |
+| `body-copy` | `#FFFFFFD9` | `255, 255, 255, 0.85` | Body copy: white at 85%. |
+| `lead-copy` | `#FFFFFF` | `255, 255, 255` | Lead paragraphs: white. |
+| `gold-ink` | `#DBB477` | `219, 180, 119` | Gold small text: light gold. |
+
 ### Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -75,6 +91,9 @@ Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 fo
 | ink | surface | Dark theme | 15.49:1 | AAA |
 | body-copy | surface | Dark theme | 12.50:1 | AAA |
 | gold-ink | paper | Dark theme | 8.09:1 | AAA |
+| ink | paper | Inverted | 19.36:1 | AAA |
+| body-copy | paper | Inverted | 13.95:1 | AAA |
+| gold-ink | paper | Inverted | 9.96:1 | AAA |
 
 Use only these pairs for text. Anything else: check it reaches 4.5:1 (3:1 for large text) before using it.
 
@@ -163,6 +182,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 
 ## Do
 
+- Use the theme-stable gold (`--color-brand-gold`, #bb924d) where the gold must not change with the theme, and `tone-inverted` for navy bands, instead of writing the colours into a page.
 - Preserve the original website's wording, design and typography.
 - Use Regalium blue (#0211a2) for brand text on white and gold-ink (#7d5e26) for small gold text on paper.
 - Set headings in Bona Nova, body in Work Sans and years and labels in Chivo Mono.
@@ -179,6 +199,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 `companies/real-estate/regalium/tokens.json` is in the W3C design-tokens format: groups of tokens, each with `$value`, a `$type` (on the token or its group) and a `$description`. Groups: `color`, `font`, `spacing`, `radius`, `motion`. Fluid sizes are CSS strings (`clamp()`); `{font.sans}` style values are references to another token.
 
 - Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.light.brand` is `#0211a2`.
+- Inverted sections: `color.inverted.*` is the band's colours, the same in both themes. They are `--color-inverted-*` in CSS; put `class="tone-inverted"` (or `data-tone="inverted"`) on a section to remap its `--color-*` roles to them. Never copy the hex values into a site.
 - In CSS, use the built package rather than copying values: `@machanigroup/brand-guidelines/regalium/tokens.css` (custom properties), `/regalium/theme.css` (Tailwind v4), `/regalium/tailwind-preset.js` (Tailwind v3) and `/regalium/fonts.css` (bundled fonts).
 - Property names: `color.brand.x` is `--color-brand-x`; theme colours are `--color-x`; `--font-x`, `--text-x` (with `--line-height`, `--letter-spacing`, `--font-weight` and `--font-family` suffixes), `--spacing-x`, `--radius-x`, `--ease-x` and `--duration-x`.
 - To read a value in a script: `jq '.color.light["brand"].\$value' companies/real-estate/regalium/tokens.json`.

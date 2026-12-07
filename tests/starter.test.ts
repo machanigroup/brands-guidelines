@@ -4,7 +4,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { brands, ROOT } from '../scripts/lib/brands';
 import { contrastRatio, hexToRgb } from '../scripts/lib/palette';
-import { flatten } from '../scripts/lib/tokens';
+import { flatten, resolve } from '../scripts/lib/tokens';
 
 const DIR = 'shared/templates/starter';
 const tree = JSON.parse(readFileSync(join(ROOT, DIR, 'tokens.json'), 'utf8'));
@@ -21,7 +21,7 @@ describe('starter', () => {
     expect(Object.keys(tree.color.brand).filter((k) => !k.startsWith('$'))).toEqual(['accent']);
     for (const t of tokens.values()) {
       if (t.type !== 'color' || t.path.endsWith('.accent')) continue;
-      const [r, g, b] = hexToRgb(t.value as string);
+      const [r, g, b] = hexToRgb(resolve(t.value, tokens) as string);
       expect(r === g && g === b, `${t.path} ${t.value} is not a grey`).toBe(true);
     }
   });

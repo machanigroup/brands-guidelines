@@ -12,7 +12,7 @@ let built: { slug: string; dir: string }[] = [];
 beforeAll(() => {
   out = mkdtempSync(join(tmpdir(), 'brand-build-'));
   built = build(out);
-});
+}, 60_000); // copies every brand's fonts: slower than bun's 5s default on a busy machine
 afterAll(() => rmSync(out, { recursive: true, force: true }));
 
 describe('build', () => {
@@ -33,6 +33,30 @@ describe('build', () => {
     expect(css).toContain(':root[data-theme="dark"], :root.dark {');
     expect(css).toContain('@media (prefers-color-scheme: dark)');
     expect(readFileSync(join(out, 'azara-beach-house', 'tokens.css'), 'utf8')).toContain(':root[data-theme="light"], :root.light {');
+  });
+  test('Inverted bands: themed values follow the theme, stable ones sit on :root, and the helper remaps the roles', () => {
+    const homes = readFileSync(join(out, 'svasa-homes', 'tokens.css'), 'utf8');
+    const [root = '', dark = ''] = [homes.indexOf(':root {'), homes.indexOf(':root[data-theme="dark"], :root.dark {')].map((i) => homes.slice(i, homes.indexOf('}', i)));
+    expect(root).toContain('--color-inverted-canvas: #000000;'); // a light page: the dark theme's canvas
+    expect(root).toContain('--color-inverted-fg: #f4f3ee;');
+    expect(dark).toContain('--color-inverted-canvas: #f3efe5;'); // a dark page: the light theme's canvas
+    expect(homes).toContain('@layer components {\n  .tone-inverted,\n  [data-tone="inverted"] {');
+    expect(homes).toContain('--color-canvas: var(--color-inverted-canvas);');
+    expect(homes).toContain('background-color: var(--color-inverted-canvas);');
+    expect(homes).toContain('color: var(--color-inverted-fg);');
+    const regalium = readFileSync(join(out, 'regalium', 'theme.css'), 'utf8');
+    expect(regalium).toMatch(/@theme \{[^}]*--color-inverted-paper: #010f1a;[^}]*--color-inverted-body-copy: #ffffffd9;/);
+    expect(regalium).toContain('--color-brand-gold: #bb924d;');
+    expect(regalium).toContain('--color-gold-ink: var(--color-inverted-gold-ink);');
+    expect(regalium).toContain('background-color: var(--color-inverted-paper);');
+    const tresa = readFileSync(join(out, 'tresa-motors', 'tokens.css'), 'utf8');
+    expect(tresa).toContain('--color-inverted-text: #000000b3;');
+    expect(tresa).toContain('color: var(--color-inverted-text);');
+  });
+  test('the Tailwind preset names inverted colours inverted-*', async () => {
+    const preset = (await import(join(out, 'svasa-homes', 'tailwind-preset.js'))).default;
+    expect(preset.theme.extend.colors['inverted-canvas']).toBe('var(--color-inverted-canvas)');
+    expect(preset.theme.extend.colors.canvas).toBe('var(--color-canvas)');
   });
   test('theme.css is a Tailwind v4 @theme', () => {
     expect(readFileSync(join(out, 'svasa-homes', 'theme.css'), 'utf8')).toMatch(/^\/\*.*\*\/\n@theme \{/);

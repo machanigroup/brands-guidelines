@@ -56,6 +56,7 @@ export function validate(tree: unknown): string[] {
   checkNames(root, []);
   if ('$extensions' in root) problems.push(...checkExtensions(root.$extensions));
   problems.push(...checkInverted(root));
+  problems.push(...checkFontFallbacks(root));
   const tokens = flatten(root);
   for (const t of tokens.values()) {
     if (!t.type) { problems.push(`${t.path}: no $type (on the token or a group above it)`); continue; }
@@ -190,4 +191,55 @@ export function checkInverted(root: Record<string, unknown>): string[] {
 export function resolve(value: unknown, tokens: Map<string, Token>): unknown {
   if (typeof value === 'string' && REF.test(value)) return resolve(tokens.get(value.slice(1, -1))?.value, tokens);
   return value;
+}
+
+/**
+ * A metric-matched fallback face for a font stack, in the font token's `$extensions["com.machanigroup"].fallback`: a local
+ * system font resized to the brand font's metrics, so text keeps its place while the brand font loads. The build writes it
+ * into fonts.css as an @font-face named `family`, which the stack lists after the brand font.
+ */
+export interface FontFallback { font: string; family: string; local: string[]; sizeAdjust: string; ascentOverride: string; descentOverride: string; lineGapOverride?: string }
+const PERCENT = /^\d+(\.\d+)?%$/;
+const FALLBACK_KEYS = ['family', 'local', 'sizeAdjust', 'ascentOverride', 'descentOverride', 'lineGapOverride'];
+
+function fallbackEntries(root: Record<string, unknown>): { path: string; stack: unknown; fallback: unknown }[] {
+  const font = root.font;
+  if (!isGroup(font)) return [];
+  return Object.entries(font)
+    .filter(([k, v]) => !k.startsWith('$') && v && typeof v === 'object' && '$value' in v)
+    .map(([k, v]) => {
+      const tok = v as Record<string, unknown>;
+      const ext = (tok.$extensions as Record<string, unknown> | undefined)?.['com.machanigroup'] as Record<string, unknown> | undefined;
+      return { path: `font.${k}`, stack: tok.$value, fallback: ext?.fallback };
+    })
+    .filter((e) => e.fallback !== undefined);
+}
+
+/** Every fallback face the brand declares, with the brand font it stands in for (the stack's first name). */
+export function fontFallbacks(root: Record<string, unknown>): FontFallback[] {
+  const seen = new Set<string>();
+  const out: FontFallback[] = [];
+  for (const { stack, fallback } of fallbackEntries(root)) {
+    const f = fallback as Omit<FontFallback, 'font'>;
+    if (seen.has(f.family)) continue;
+    seen.add(f.family);
+    out.push({ font: String(Array.isArray(stack) ? stack[0] : stack), ...f });
+  }
+  return out;
+}
+
+export function checkFontFallbacks(root: Record<string, unknown>): string[] {
+  const problems: string[] = [];
+  for (const { path, stack, fallback } of fallbackEntries(root)) {
+    const at = `${path}.$extensions.com.machanigroup.fallback`;
+    if (!fallback || typeof fallback !== 'object' || Array.isArray(fallback)) { problems.push(`${at} must be an object`); continue; }
+    const f = fallback as Record<string, unknown>;
+    for (const key of Object.keys(f)) if (!FALLBACK_KEYS.includes(key)) problems.push(`${at}.${key}: unknown (${FALLBACK_KEYS.join(', ')})`);
+    const names = Array.isArray(stack) ? stack : [stack];
+    if (typeof f.family !== 'string' || !names.includes(f.family)) problems.push(`${at}.family: ${JSON.stringify(f.family)} is not in the ${path} stack`);
+    if (!(Array.isArray(f.local) && f.local.length > 0 && f.local.every((n) => typeof n === 'string' && n.length > 0))) problems.push(`${at}.local: a list of local font names`);
+    for (const key of ['sizeAdjust', 'ascentOverride', 'descentOverride', 'lineGapOverride'])
+      if ((key !== 'lineGapOverride' || key in f) && !(typeof f[key] === 'string' && PERCENT.test(f[key] as string))) problems.push(`${at}.${key}: ${JSON.stringify(f[key])} is not a percentage such as "101.53%"`);
+  }
+  return problems;
 }

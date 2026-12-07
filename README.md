@@ -114,16 +114,16 @@ The brands with a deployed website have a `tokens.json`. `bun run build` turns e
 
 | File | For |
 | --- | --- |
-| `tokens.css` | CSS custom properties, both themes |
+| `tokens.css` | CSS custom properties, both themes: the device's setting unless light or dark is chosen (`data-theme` or a class on `<html>`; `data-theme="system"` or `class="system"` follows the device) |
 | `theme.css` | Tailwind CSS v4 (`@theme`) |
 | `tailwind-preset.js` | Tailwind CSS v3 presets |
-| `fonts.css` | `@font-face` for the bundled fonts, with their licences |
+| `fonts.css` | `@font-face` for the bundled fonts (WOFF2 with a Latin subset, the full files as a fallback), with their licences, and metric-matched fallback faces such as "Figtree Fallback" |
 
 Each release attaches the built package, `@machanigroup/brand-guidelines`, to its GitHub release as a tarball (never public npm). Sites vendor it, so it installs with no token:
 
 ```sh
-gh release download v0.3.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.3.0.tgz' -D vendor
-bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.3.0.tgz
+gh release download v0.4.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.4.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.4.0.tgz
 ```
 
 ```css

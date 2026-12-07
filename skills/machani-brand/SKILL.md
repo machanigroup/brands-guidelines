@@ -52,11 +52,11 @@ companies/<vertical>/<company>/         one folder per company
 Install the package from a release's tarball (each GitHub release has the built package attached) and import the built files instead of copying values:
 
 ```sh
-gh release download v0.3.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.3.0.tgz' -D vendor
-bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.3.0.tgz
+gh release download v0.4.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.4.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.4.0.tgz
 ```
 
-Sites made from astro-site-starter run `bun run brand:vendor v0.3.0` instead.
+Sites made from astro-site-starter run `bun run brand:vendor v0.4.0` instead.
 
 ```css
 @import "@machanigroup/brand-guidelines/svasa-homes/tokens.css";   /* custom properties */
@@ -64,6 +64,10 @@ Sites made from astro-site-starter run `bun run brand:vendor v0.3.0` instead.
 ```
 
 Tailwind v4 sites import `<brand>/theme.css` instead of `tokens.css`; Tailwind v3 sites add `<brand>/tailwind-preset.js` to `presets`.
+
+- Themes: the built files follow the device's setting unless `<html>` chooses light or dark (`data-theme="light|dark"` or a `.light` / `.dark` class). `data-theme="system"` or `class="system"` follows the device, so sites can store that choice as it is.
+- `fonts.css` loads WOFF2 files, a Latin subset first, and declares the brand's metric-matched fallback faces (Machani Group's "Figtree Fallback"). Sites don't write their own.
+- Token names never clash with Tailwind v4 utilities (no colour called `base`, which would make `text-base` a colour); the tests fail on one. Machani Group's background colour is `canvas` (`bg-canvas`); `--color-base` is a deprecated alias until 0.5.0.
 
 Every brand's `tokens.json` also carries the sites' UI-suite thresholds in `$extensions["com.machanigroup"]`, which astro-site-kit's `brand` option reads: `headings.shortWords` (4), `headings.lastWordRatio` (0.6) and `tapTarget` (40, a number of px), beside `defaultTheme`. The tests fail on a misspelt rule or a value such as `"40px"`.
 

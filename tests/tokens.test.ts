@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cssVar } from '../scripts/build';
 import { brands, ROOT } from '../scripts/lib/brands';
-import { checkExtensions, flatten, invertedBand, validate } from '../scripts/lib/tokens';
+import { checkExtensions, flatten, fontFallbacks, invertedBand, validate } from '../scripts/lib/tokens';
 
 /** Every brand with a deployed CMS website has tokens. */
 const DEPLOYED = ['machanigroup', 'svasa-life', 'svasa-homes', 'tresa-motors', 'azara-beach-house', 'regalium', 'xarpie-labs'];
@@ -145,4 +145,23 @@ describe('validate', () => {
     expect(variant((t) => (t.motion.curve = { $type: 'cubicBezier', $value: [2, 0, 0.5, 1] })).length).toBe(1);
   });
   test('rejects names that are not lowercase and hyphenated', () => expect(variant((t) => (t.color.Ink = { $value: '#000000' })).join()).toContain('lowercase and hyphenated'));
+});
+
+describe('font fallback faces', () => {
+  const tree = (fallback: unknown) => ({ color: { $type: 'color', ink: { $value: '#000000' } }, radius: { $type: 'dimension', none: { $value: '0' } }, motion: { fast: { $type: 'duration', $value: '200ms' } }, font: { $type: 'fontFamily', sans: { $value: ['Figtree', 'Figtree Fallback', 'sans-serif'], $extensions: { 'com.machanigroup': { fallback } } } } });
+  const good = { family: 'Figtree Fallback', local: ['Arial', 'Roboto'], sizeAdjust: '101.53%', ascentOverride: '93.57%', descentOverride: '24.62%' };
+  test('accepts a fallback the stack names', () => {
+    expect(validate(tree(good))).toEqual([]);
+    expect(fontFallbacks(tree(good))).toEqual([{ font: 'Figtree', ...good }]);
+  });
+  test('rejects a family the stack does not name, a missing local font, a bare number and an unknown key', () => {
+    expect(validate(tree({ ...good, family: 'Other' })).join()).toContain('is not in the font.sans stack');
+    expect(validate(tree({ ...good, local: [] })).join()).toContain('local');
+    expect(validate(tree({ ...good, sizeAdjust: 1.0153 })).join()).toContain('sizeAdjust');
+    expect(validate(tree({ ...good, lineGap: '0%' })).join()).toContain('lineGap: unknown');
+  });
+  test('the Machani Group stack has "Figtree Fallback" with the documented metrics', () => {
+    const [f] = fontFallbacks(JSON.parse(readFileSync(join(ROOT, 'group/tokens.json'), 'utf8')));
+    expect(f).toMatchObject({ font: 'Figtree', family: 'Figtree Fallback', sizeAdjust: '101.53%', ascentOverride: '93.57%', descentOverride: '24.62%' });
+  });
 });

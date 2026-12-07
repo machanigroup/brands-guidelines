@@ -1,9 +1,10 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { build, cssVar } from '../scripts/build';
 import { fontInfo } from '../scripts/lib/font-info';
+import { LATIN } from '../scripts/lib/latin';
 import { flatten } from '../scripts/lib/tokens';
 import { ROOT } from '../scripts/lib/brands';
 
@@ -28,10 +29,10 @@ describe('build', () => {
         expect(css, `${b.slug} ${t.path}`).toContain(`${cssVar(t.path)}: `);
     }
   });
-  test('the other theme follows data-theme, a class and the device setting', () => {
+  test('the other theme follows data-theme, a class and the device setting (also when "system" is chosen)', () => {
     const css = readFileSync(join(out, 'xarpie-labs', 'tokens.css'), 'utf8');
     expect(css).toContain(':root[data-theme="dark"], :root.dark {');
-    expect(css).toContain('@media (prefers-color-scheme: dark)');
+    expect(css).toContain('@media (prefers-color-scheme: dark) {\n  :root:not([data-theme="light"], [data-theme="dark"], .light, .dark) {');
     expect(readFileSync(join(out, 'azara-beach-house', 'tokens.css'), 'utf8')).toContain(':root[data-theme="light"], :root.light {');
   });
   test('Inverted bands: themed values follow the theme, stable ones sit on :root, and the helper remaps the roles', () => {
@@ -75,6 +76,58 @@ describe('build', () => {
         expect(existsSync(join(out, b.slug, (url ?? '').replace(/[^/]+$/, 'license-ofl.txt')))).toBe(true);
       }
     }
+  });
+  test('every bundled font ships as WOFF2, with a Latin subset that loads first', () => {
+    for (const b of built) {
+      const path = join(out, b.slug, 'fonts.css');
+      if (!existsSync(path)) continue;
+      const css = readFileSync(path, 'utf8');
+      const faces = css.split('@font-face').slice(1);
+      for (const source of faces.flatMap((f) => [...f.matchAll(/url\("\.\/([^"]+\.(?:ttf|otf))"\)/g)].map((m) => m[1] ?? ''))) {
+        const stem = source.replace(/\.(ttf|otf)$/, '');
+        const full = faces.findIndex((f) => f.includes(`${stem}.woff2") format("woff2"),\n    url("./${source}")`));
+        expect(full, `${b.slug} ${source}: WOFF2 first, the source file as a fallback`).toBeGreaterThanOrEqual(0);
+        expect(readFileSync(join(out, b.slug, `${stem}.woff2`)).subarray(0, 4).toString('latin1'), stem).toBe('wOF2');
+        const latin = faces.findIndex((f) => f.includes(`${stem}-latin.woff2"`));
+        if (latin < 0) continue; // a font with no Latin letters (Noto Serif Kannada) has no Latin file
+        expect(latin, `${stem}: the Latin face comes after the whole font, so it wins for Latin text`).toBeGreaterThan(full);
+        expect(faces[latin]).toContain(`unicode-range: ${LATIN};`);
+        expect(statSync(join(out, b.slug, `${stem}-latin.woff2`)).size).toBeLessThan(statSync(join(out, b.slug, `${stem}.woff2`)).size);
+      }
+    }
+  });
+  test('every source font in the repository has its WOFF2 beside it (bash scripts/fonts.sh)', () => {
+    const sources = readdirSync(ROOT, { recursive: true, encoding: 'utf8' }).filter((p) => /typography\/fonts\/.+\.(ttf|otf)$/.test(p) && !p.startsWith('node_modules'));
+    expect(sources.length).toBeGreaterThan(0);
+    for (const p of sources) expect(existsSync(join(ROOT, p.replace(/\.(ttf|otf)$/, '.woff2'))), p).toBe(true);
+  });
+  test('Machani Group: fonts.css has the "Figtree Fallback" face', () => {
+    const css = readFileSync(join(out, 'machanigroup', 'fonts.css'), 'utf8');
+    expect(css).toContain('@font-face {\n  font-family: "Figtree Fallback";\n  src: local("Arial"), local("Roboto");\n  size-adjust: 101.53%;\n  ascent-override: 93.57%;\n  descent-override: 24.62%;\n  line-gap-override: 0%;\n}');
+    expect(css).toContain('font-family: "Figtree";');
+  });
+  test('Machani Group: the colour is canvas, and --color-base stays as a deprecated alias outside @theme', () => {
+    const theme = readFileSync(join(out, 'machanigroup', 'theme.css'), 'utf8');
+    const atTheme = theme.slice(theme.indexOf('@theme {'), theme.indexOf('}', theme.indexOf('@theme {')));
+    expect(atTheme).toContain('--color-canvas: #000000;');
+    expect(theme).not.toMatch(/--color-base: #/);
+    expect(atTheme).not.toContain('--color-base');
+    for (const file of ['tokens.css', 'theme.css']) {
+      const css = readFileSync(join(out, 'machanigroup', file), 'utf8');
+      expect(css).toContain(':root,\n.tone-inverted,\n[data-tone="inverted"] {\n  --color-base: var(--color-canvas);');
+      expect(css).toContain('--color-inverted-base: var(--color-inverted-canvas);');
+      expect(css).toContain('--color-canvas: var(--color-inverted-canvas);');
+    }
+    const preset = readFileSync(join(out, 'machanigroup', 'tailwind-preset.js'), 'utf8');
+    expect(preset).toContain('"canvas": "var(--color-canvas)"');
+    expect(preset).not.toContain('"base"');
+  });
+  test('Azara Beach House: the type style is body-copy, and --text-body stays as a deprecated alias', () => {
+    const theme = readFileSync(join(out, 'azara-beach-house', 'theme.css'), 'utf8');
+    expect(theme).toContain('--text-body-copy: 1rem;');
+    expect(theme).toContain('--text-body: var(--text-body-copy);');
+    expect(theme).toContain('--text-body--line-height: var(--text-body-copy--line-height);');
+    expect(theme.slice(0, theme.indexOf('}'))).not.toMatch(/--text-body:/);
   });
   test('the starter brand builds, with no fonts.css (system fonts)', () => {
     expect(existsSync(join(out, 'starter', 'tokens.css'))).toBe(true);

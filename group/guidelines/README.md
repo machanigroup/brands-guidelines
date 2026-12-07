@@ -77,7 +77,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 
 ## Other rules
 
-- Themes: Dark (black) and Light (eggshell), plus System. Section bands may be "Inverted" (the other theme's colours) or "Subtle" (5% of fg mixed into the base).
+- Themes: Dark (black) and Light (eggshell), plus System. Section bands may be "Inverted" (the other theme's colours) or "Subtle" (5% of fg mixed into the canvas).
 - Keyboard focus: 2px solid fg ring, 3px offset. Text fields darken their underline instead.
 - Phones: a stand-alone link or button is at least 44 by 44px.
 

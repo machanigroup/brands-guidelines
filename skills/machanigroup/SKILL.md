@@ -42,7 +42,7 @@ Default theme: dark.
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `base` | `#F0EAD6` | `240, 234, 214` | Eggshell page background. |
+| `canvas` | `#F0EAD6` | `240, 234, 214` | Eggshell page background. |
 | `fg` | `#000000` | `0, 0, 0` | All text and rules. |
 | `accent` | `#115B78` | `17, 91, 120` | The menu's industry headings, links that need colour. |
 | `legacy` | `#435122` | `67, 81, 34` | The businesses that built the group, in the home headline. |
@@ -51,29 +51,29 @@ Default theme: dark.
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `base` | `#000000` | `0, 0, 0` | Black page background. |
+| `canvas` | `#000000` | `0, 0, 0` | Black page background. |
 | `fg` | `#FFFFFF` | `255, 255, 255` | All text and rules. |
 | `accent` | `#4D9CBD` | `77, 156, 189` | Lighter tint of the logo blue, readable on black (6.8:1). |
 | `legacy` | `#7E8D3E` | `126, 141, 62` | The businesses that built the group, in the home headline. |
 
 ### Inverted on light
 
-The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `base` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `canvas` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `base` | `#000000` | `0, 0, 0` | The dark theme's base. |
+| `canvas` | `#000000` | `0, 0, 0` | The dark theme's canvas. |
 | `fg` | `#FFFFFF` | `255, 255, 255` | The dark theme's fg. |
 | `accent` | `#4D9CBD` | `77, 156, 189` | The dark theme's accent. |
 | `legacy` | `#7E8D3E` | `126, 141, 62` | The dark theme's legacy. |
 
 ### Inverted on dark
 
-The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `base` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `canvas` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
 
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
-| `base` | `#F0EAD6` | `240, 234, 214` | The light theme's base. |
+| `canvas` | `#F0EAD6` | `240, 234, 214` | The light theme's canvas. |
 | `fg` | `#000000` | `0, 0, 0` | The light theme's fg. |
 | `accent` | `#115B78` | `17, 91, 120` | The light theme's accent. |
 | `legacy` | `#435122` | `67, 81, 34` | The light theme's legacy. |
@@ -84,12 +84,12 @@ Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 fo
 
 | Text | Background | Theme | Ratio | Passes |
 | --- | --- | --- | --- | --- |
-| fg | base | Light theme | 17.45:1 | AAA |
-| accent | base | Light theme | 6.25:1 | AA |
-| legacy | base | Light theme | 7.15:1 | AAA |
-| fg | base | Dark theme | 21.00:1 | AAA |
-| accent | base | Dark theme | 6.81:1 | AA |
-| legacy | base | Dark theme | 5.77:1 | AA |
+| fg | canvas | Light theme | 17.45:1 | AAA |
+| accent | canvas | Light theme | 6.25:1 | AA |
+| legacy | canvas | Light theme | 7.15:1 | AAA |
+| fg | canvas | Dark theme | 21.00:1 | AAA |
+| accent | canvas | Dark theme | 6.81:1 | AA |
+| legacy | canvas | Dark theme | 5.77:1 | AA |
 
 Use only these pairs for text. Anything else: check it reaches 4.5:1 (3:1 for large text) before using it.
 
@@ -97,7 +97,7 @@ Use only these pairs for text. Anything else: check it reaches 4.5:1 (3:1 for la
 
 | Role | Typeface | Notes |
 | --- | --- | --- |
-| Display and body | Figtree | Its soft, open shapes sit closest to the rounded wordmark. Display: weight 600, letter-spacing -0.035em, line-height 0.95. Fallback: "Figtree Fallback" (Arial or Roboto with size-adjust 101.53%, ascent 93.57%, descent 24.62%) so text does not reflow. |
+| Display and body | Figtree | Its soft, open shapes sit closest to the rounded wordmark. Display: weight 600, letter-spacing -0.035em, line-height 0.95. Fallback: "Figtree Fallback" (Arial or Roboto with size-adjust 101.53%, ascent 93.57%, descent 24.62%, line gap 0%) so text does not reflow. The package's `machanigroup/fonts.css` ships this face. |
 | Code (rich text only) | System monospace | Never used for display or labels. |
 
 ### Families
@@ -191,7 +191,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 
 ## Other rules
 
-- Themes: Dark (black) and Light (eggshell), plus System. Section bands may be "Inverted" (the other theme's colours) or "Subtle" (5% of fg mixed into the base).
+- Themes: Dark (black) and Light (eggshell), plus System. Section bands may be "Inverted" (the other theme's colours) or "Subtle" (5% of fg mixed into the canvas).
 - Keyboard focus: 2px solid fg ring, 3px offset. Text fields darken their underline instead.
 - Phones: a stand-alone link or button is at least 44 by 44px.
 
@@ -214,8 +214,8 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 
 `group/tokens.json` is in the W3C design-tokens format: groups of tokens, each with `$value`, a `$type` (on the token or its group) and a `$description`. Groups: `color`, `font`, `typography`, `spacing`, `radius`, `motion`. Fluid sizes are CSS strings (`clamp()`); `{font.sans}` style values are references to another token.
 
-- Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.light.base` is `#f0ead6`.
+- Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.light.canvas` is `#f0ead6`.
 - Inverted sections: `color.inverted.light.*` is a band on a light page and `color.inverted.dark.*` a band on a dark page (references to the other theme). They are `--color-inverted-*` in CSS; put `class="tone-inverted"` (or `data-tone="inverted"`) on a section to remap its `--color-*` roles to them. Never copy the hex values into a site.
 - In CSS, use the built package rather than copying values: `@machanigroup/brand-guidelines/machanigroup/tokens.css` (custom properties), `/machanigroup/theme.css` (Tailwind v4), `/machanigroup/tailwind-preset.js` (Tailwind v3) and `/machanigroup/fonts.css` (bundled fonts).
 - Property names: `color.brand.x` is `--color-brand-x`; theme colours are `--color-x`; `--font-x`, `--text-x` (with `--line-height`, `--letter-spacing`, `--font-weight` and `--font-family` suffixes), `--spacing-x`, `--radius-x`, `--ease-x` and `--duration-x`.
-- To read a value in a script: `jq '.color.light["base"].\$value' group/tokens.json`.
+- To read a value in a script: `jq '.color.light["canvas"].\$value' group/tokens.json`.

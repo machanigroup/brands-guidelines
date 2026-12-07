@@ -39,7 +39,7 @@ The website repository is the source: take values from its code, never from the 
 
 1. **Logos**: copy the SVG from the repository (`src/assets/`, `public/logo/` or an inline component). Crop only as the site crops; derive `-light` and `-dark` by changing the lettering's fill, and say so in the brand README. If only a PNG exists, commit it and list the missing SVG under "Missing". If the logo lives only in the CMS media bucket, list it as missing; ask the owner for the file. Never redraw a logo.
 2. **Colours**: from the CSS custom properties or the Tailwind `@theme`. Fixed colours go under Brand; theme colours under Light theme and Dark theme with the same token names. Add the text-on-background pairs the site uses to the contrast table.
-3. **Type**: family, weights, styles, source and licence in `typography/README.md`, and the site's font stacks. Commit font files only when the licence allows redistribution (SIL OFL, Apache): take them from [google/fonts](https://github.com/google/fonts) into `typography/fonts/<family>/` with `license-ofl.txt`. For commercial fonts write where they come from instead.
+3. **Type**: family, weights, styles, source and licence in `typography/README.md`, and the site's font stacks. Commit font files only when the licence allows redistribution (SIL OFL, Apache): take them from [google/fonts](https://github.com/google/fonts) into `typography/fonts/<family>/` with `license-ofl.txt`, then run `bash scripts/fonts.sh` (needs `python3 -m pip install fonttools brotli`) to write the `.woff2` and `-latin.woff2` files beside them; the tests fail on a font without its `.woff2`. For commercial fonts write where they come from instead.
 4. **Guidelines**: type scale, the heading rules from the site's UI suite (balance, the four-word and 60% rules), spacing, radius, motion, voice and imagery, in `guidelines/README.md`.
 5. **Tokens**: write `tokens.json` (next section).
 6. **Skill**: add `skills/<company>/SKILL.md` (copy an existing one and change its content), and list it in `skills/README.md` and `skills/machani-brand/SKILL.md`.
@@ -52,7 +52,7 @@ Change every place the fact appears, in one pull request:
 | Change | Update |
 | --- | --- |
 | A colour | `tokens.json`, `colors/palette.md` (HEX, RGB and any contrast row), the skill, and the website |
-| A typeface or weight | `typography/README.md`, `tokens.json` (`font`, `typography`), font files, the skill |
+| A typeface or weight | `typography/README.md`, `tokens.json` (`font`, `typography`), font files (and `bash scripts/fonts.sh`), the skill |
 | A size, space, radius or motion value | `guidelines/README.md`, `tokens.json`, the skill |
 | A logo | the SVG, its PNG, the brand README's logo table, the skill's logo section |
 
@@ -86,6 +86,25 @@ The [W3C design-tokens format](https://www.designtokens.org/tr/drafts/format/): 
 
 Every brand sets the heading rules and the tap target; the tests check them, and reject a misspelt rule (the kit would ignore it silently).
 
+### Names and Tailwind v4
+
+`theme.css` puts every token in Tailwind v4's `@theme`, so a token's name becomes utilities: a colour `x` makes `text-x`, `bg-x`, `border-x` and more, a type style `x` makes `text-x` (a font size), a font `x` makes `font-x`. Never name a token so that one class means two things: a colour called `base` (Tailwind's `text-base` font size), `center` or `sm`; a colour and a type style with the same name; a font called `bold` or `light`; a spacing called `x`; a radius called `t`. Name colours by role (`canvas`, `fg`, `muted`), type styles by use (`body-copy`, `display`). The build and the tests fail on such a name (`scripts/lib/tailwind.ts`). Names that replace Tailwind's own value for the same property (`--text-base`, `--ease-out`, `--radius-full`) are allowed.
+
+When a token is renamed, keep its old custom property for one release as a deprecated alias (`DEPRECATED` in `scripts/build.ts`, written outside `@theme`) and say so in the CHANGELOG.
+
+### Fallback fonts
+
+A stack that names a metric-matched fallback face (such as "Figtree Fallback") describes it on the font token, and the build writes the `@font-face` into `fonts.css`:
+
+```json
+"sans": {
+  "$value": ["Figtree", "Figtree Fallback", "system-ui", "sans-serif"],
+  "$extensions": { "com.machanigroup": { "fallback": { "family": "Figtree Fallback", "local": ["Arial", "Roboto"], "sizeAdjust": "101.53%", "ascentOverride": "93.57%", "descentOverride": "24.62%", "lineGapOverride": "0%" } } }
+}
+```
+
+`family` must be in the stack; the metrics are percentages, measured from the fonts (fontTools), as `typography/README.md` records them.
+
 ### Inverted section bands
 
 `color.inverted` holds the colours a section band set to Inverted takes, under the same role names as the page's colours. A role is either per theme (`color.inverted.light.<role>` is the band on a light page, `color.inverted.dark.<role>` on a dark one; usually a reference to the other theme, such as `{color.dark.canvas}`) or one value for every theme (`color.inverted.<role>`). The group's `$extensions["com.machanigroup"]` names the roles that paint the band:
@@ -118,7 +137,7 @@ flowchart LR
   tokens --> skills["skills/&lt;brand&gt;"]
 ```
 
-- `bun run build` writes `dist/<brand>/` (not committed; each release attaches it, packed, to the GitHub release): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme`, a class or the device setting), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts and their licences.
+- `bun run build` writes `dist/<brand>/` (not committed; each release attaches it, packed, to the GitHub release): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme="light|dark"` or a `.light` / `.dark` class on `<html>`, or by the device's setting when neither is chosen, including `data-theme="system"` and `class="system"`), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts (WOFF2 and a Latin subset, the source files as a fallback), their licences and any metric-matched fallback faces.
 - A website or the kit vendors a release's tarball and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--color-inverted-*` (Inverted section bands; the `.tone-inverted` helper), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
 - The websites still carry their own copies of these values today. Moving a site onto the package is a change in that site's repository, checked by its own UI suite.
 
@@ -137,11 +156,11 @@ Releases don't need GitHub Actions. The built package is a tarball attached to t
    ```
 
    It refuses to run off `main`, with local changes, behind `origin/main`, or when the version's tag or release exists at another commit. Then it runs the tests, builds `dist/`, packs `release/machanigroup-brand-guidelines-<version>.tgz`, tags `v<version>`, pushes the tag and creates the GitHub release with the tarball and notes (the commits since the last tag, the checksum, how to install). Run again after a failure: a tag it already pushed at the same commit is reused.
-4. Sites move to the release: `bun run brand:vendor v0.3.0` in astro-site-starter and the sites made from it, or
+4. Sites move to the release: `bun run brand:vendor v0.4.0` in astro-site-starter and the sites made from it, or
 
    ```sh
-   gh release download v0.3.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.3.0.tgz' -D vendor
-   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.3.0.tgz
+   gh release download v0.4.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.4.0.tgz' -D vendor
+   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.4.0.tgz
    ```
 
 The Publish workflow (GitHub Packages) no longer runs on tags. Run it by hand on a tag if a site ever needs the registry.

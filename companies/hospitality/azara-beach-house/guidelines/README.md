@@ -8,7 +8,7 @@ Fluid sizes use `clamp()` and reach their largest size on wide screens.
 
 | Style | Size | Line height | Tracking | Weight | Use |
 | --- | --- | --- | --- | --- | --- |
-| `body` | `1rem` | 1.7 | 0 | 400 | Jost body. |
+| `body-copy` | `1rem` | 1.7 | 0 | 400 | Jost body (`text-body-copy`; `text-body` is the body colour). |
 | `label` | `0.75rem` | 1.6 | 0.3em | 400 | Uppercase labels and navigation (tracking-wider). |
 
 ## Headings

@@ -32,6 +32,30 @@
 | `blue` | `#2E6BFF` | `46, 107, 255` | Links underline, selection, focus. |
 | `blue-ink` | `#8FB0FF` | `143, 176, 255` | Blue text on night. |
 
+## Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `bg` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `bg` | `#030407` | `3, 4, 7` | The dark theme's bg. |
+| `surface` | `#0A0C12` | `10, 12, 18` | The dark theme's surface. |
+| `ink` | `#EDEFF4` | `237, 239, 244` | The dark theme's ink. |
+| `mute` | `#9198A8` | `145, 152, 168` | The dark theme's mute. |
+| `blue-ink` | `#8FB0FF` | `143, 176, 255` | The dark theme's blue-ink. |
+
+## Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `bg` is its background and `ink` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `bg` | `#F7F8FA` | `247, 248, 250` | The light theme's bg. |
+| `surface` | `#EEF0F4` | `238, 240, 244` | The light theme's surface. |
+| `ink` | `#05070C` | `5, 7, 12` | The light theme's ink. |
+| `mute` | `#4F5564` | `79, 85, 100` | The light theme's mute. |
+| `blue-ink` | `#1F55FF` | `31, 85, 255` | The light theme's blue-ink. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.

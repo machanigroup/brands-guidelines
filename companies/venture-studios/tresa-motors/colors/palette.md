@@ -17,6 +17,18 @@
 | `paper-2` | `#EFEFEF` | `239, 239, 239` | Cards on light. |
 | `sand` | `#E6DDD3` | `230, 221, 211` | Beige info and feature cards. |
 
+## Inverted
+
+One band, whatever the theme. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted` in `tokens.json`); `paper` is its background and `text` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#F9F9F9` | `249, 249, 249` | Band background: paper. |
+| `text` | `#000000B3` | `0, 0, 0, 0.7` | Body copy: black at 70%. |
+| `heading` | `#000000` | `0, 0, 0` | Headings, strong text and copy that is mist on dark. |
+| `muted` | `#00000099` | `0, 0, 0, 0.6` | Secondary copy (mist at 70% or 80% on dark): black at 60%. |
+| `rule` | `#0000001A` | `0, 0, 0, 0.1` | Borders (white at 10% on dark): black at 10%. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -28,3 +40,6 @@ Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 fo
 | mist | card | Brand | 12.68:1 | AAA |
 | ink | paper | Brand | 17.65:1 | AAA |
 | ink | sand | Brand | 13.84:1 | AAA |
+| text | paper | Inverted | 8.42:1 | AAA |
+| heading | paper | Inverted | 19.95:1 | AAA |
+| muted | paper | Inverted | 5.62:1 | AA |

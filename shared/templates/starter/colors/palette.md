@@ -33,6 +33,34 @@
 | `accent` | `#7EA6FF` | `126, 166, 255` | Links, focus ring, primary button. |
 | `accent-fg` | `#0A0A0A` | `10, 10, 10` | Text on the accent. |
 
+## Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `bg` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `bg` | `#141414` | `20, 20, 20` | The dark theme's bg. |
+| `surface` | `#1F1F1F` | `31, 31, 31` | The dark theme's surface. |
+| `fg` | `#EDEDED` | `237, 237, 237` | The dark theme's fg. |
+| `muted` | `#A3A3A3` | `163, 163, 163` | The dark theme's muted. |
+| `line` | `#404040` | `64, 64, 64` | The dark theme's line. |
+| `accent` | `#7EA6FF` | `126, 166, 255` | The dark theme's accent. |
+| `accent-fg` | `#0A0A0A` | `10, 10, 10` | The dark theme's accent-fg. |
+
+## Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `bg` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `bg` | `#FAFAFA` | `250, 250, 250` | The light theme's bg. |
+| `surface` | `#FFFFFF` | `255, 255, 255` | The light theme's surface. |
+| `fg` | `#171717` | `23, 23, 23` | The light theme's fg. |
+| `muted` | `#525252` | `82, 82, 82` | The light theme's muted. |
+| `line` | `#D4D4D4` | `212, 212, 212` | The light theme's line. |
+| `accent` | `#1D4ED8` | `29, 78, 216` | The light theme's accent. |
+| `accent-fg` | `#FFFFFF` | `255, 255, 255` | The light theme's accent-fg. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.

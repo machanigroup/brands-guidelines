@@ -45,6 +45,18 @@ Default theme: dark only.
 | `paper-2` | `#EFEFEF` | `239, 239, 239` | Cards on light. |
 | `sand` | `#E6DDD3` | `230, 221, 211` | Beige info and feature cards. |
 
+### Inverted
+
+One band, whatever the theme. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted` in `tokens.json`); `paper` is its background and `text` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `paper` | `#F9F9F9` | `249, 249, 249` | Band background: paper. |
+| `text` | `#000000B3` | `0, 0, 0, 0.7` | Body copy: black at 70%. |
+| `heading` | `#000000` | `0, 0, 0` | Headings, strong text and copy that is mist on dark. |
+| `muted` | `#00000099` | `0, 0, 0, 0.6` | Secondary copy (mist at 70% or 80% on dark): black at 60%. |
+| `rule` | `#0000001A` | `0, 0, 0, 0.1` | Borders (white at 10% on dark): black at 10%. |
+
 ### Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -56,6 +68,9 @@ Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 fo
 | mist | card | Brand | 12.68:1 | AAA |
 | ink | paper | Brand | 17.65:1 | AAA |
 | ink | sand | Brand | 13.84:1 | AAA |
+| text | paper | Inverted | 8.42:1 | AAA |
+| heading | paper | Inverted | 19.95:1 | AAA |
+| muted | paper | Inverted | 5.62:1 | AA |
 
 Use only these pairs for text. Anything else: check it reaches 4.5:1 (3:1 for large text) before using it.
 
@@ -181,6 +196,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 `companies/venture-studios/tresa-motors/tokens.json` is in the W3C design-tokens format: groups of tokens, each with `$value`, a `$type` (on the token or its group) and a `$description`. Groups: `color`, `font`, `typography`, `spacing`, `radius`, `motion`. Fluid sizes are CSS strings (`clamp()`); `{font.sans}` style values are references to another token.
 
 - Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.brand.ink` is `#131313`.
+- Inverted sections: `color.inverted.*` is the band's colours, the same in both themes. They are `--color-inverted-*` in CSS; put `class="tone-inverted"` (or `data-tone="inverted"`) on a section to remap its `--color-*` roles to them. Never copy the hex values into a site.
 - In CSS, use the built package rather than copying values: `@machanigroup/brand-guidelines/tresa-motors/tokens.css` (custom properties), `/tresa-motors/theme.css` (Tailwind v4), `/tresa-motors/tailwind-preset.js` (Tailwind v3) and `/tresa-motors/fonts.css` (bundled fonts).
 - Property names: `color.brand.x` is `--color-brand-x`; theme colours are `--color-x`; `--font-x`, `--text-x` (with `--line-height`, `--letter-spacing`, `--font-weight` and `--font-family` suffixes), `--spacing-x`, `--radius-x`, `--ease-x` and `--duration-x`.
 - To read a value in a script: `jq '.color.brand["ink"].\$value' companies/venture-studios/tresa-motors/tokens.json`.

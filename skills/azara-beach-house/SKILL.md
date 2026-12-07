@@ -67,6 +67,32 @@ Default theme: dark.
 | `gold` | `#CBA877` | `203, 168, 119` | Gold text and accents. |
 | `line` | `#FFFFFF` | `255, 255, 255` | Hairlines (used at low opacity). |
 
+### Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `charcoal` is its background and `body` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `charcoal` | `#0A0A0A` | `10, 10, 10` | The dark theme's charcoal. |
+| `warm-black` | `#111111` | `17, 17, 17` | The dark theme's warm-black. |
+| `cream` | `#FAF7F1` | `250, 247, 241` | The dark theme's cream. |
+| `body` | `#E0DAD0` | `224, 218, 208` | The dark theme's body. |
+| `gold` | `#CBA877` | `203, 168, 119` | The dark theme's gold. |
+| `line` | `#FFFFFF` | `255, 255, 255` | The dark theme's line. |
+
+### Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `charcoal` is its background and `body` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `charcoal` | `#F5F0E8` | `245, 240, 232` | The light theme's charcoal. |
+| `warm-black` | `#ECE3D4` | `236, 227, 212` | The light theme's warm-black. |
+| `cream` | `#1A1712` | `26, 23, 18` | The light theme's cream. |
+| `body` | `#241F18` | `36, 31, 24` | The light theme's body. |
+| `gold` | `#6B551F` | `107, 85, 31` | The light theme's gold. |
+| `line` | `#1A1712` | `26, 23, 18` | The light theme's line. |
+
 ### Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.
@@ -191,6 +217,7 @@ Every animation respects `prefers-reduced-motion: reduce`: transitions finish at
 `companies/hospitality/azara-beach-house/tokens.json` is in the W3C design-tokens format: groups of tokens, each with `$value`, a `$type` (on the token or its group) and a `$description`. Groups: `color`, `font`, `typography`, `spacing`, `radius`, `motion`. Fluid sizes are CSS strings (`clamp()`); `{font.sans}` style values are references to another token.
 
 - Colours: `color.brand.*` are fixed; `color.light.*` and `color.dark.*` hold the same names with each theme's value. Example: `color.light.charcoal` is `#f5f0e8`.
+- Inverted sections: `color.inverted.light.*` is a band on a light page and `color.inverted.dark.*` a band on a dark page (references to the other theme). They are `--color-inverted-*` in CSS; put `class="tone-inverted"` (or `data-tone="inverted"`) on a section to remap its `--color-*` roles to them. Never copy the hex values into a site.
 - In CSS, use the built package rather than copying values: `@machanigroup/brand-guidelines/azara-beach-house/tokens.css` (custom properties), `/azara-beach-house/theme.css` (Tailwind v4), `/azara-beach-house/tailwind-preset.js` (Tailwind v3) and `/azara-beach-house/fonts.css` (bundled fonts).
 - Property names: `color.brand.x` is `--color-brand-x`; theme colours are `--color-x`; `--font-x`, `--text-x` (with `--line-height`, `--letter-spacing`, `--font-weight` and `--font-family` suffixes), `--spacing-x`, `--radius-x`, `--ease-x` and `--duration-x`.
 - To read a value in a script: `jq '.color.light["charcoal"].\$value' companies/hospitality/azara-beach-house/tokens.json`.

@@ -33,6 +33,28 @@
 | `accent` | `#4D9CBD` | `77, 156, 189` | Lighter tint of the logo blue, readable on black (6.8:1). |
 | `legacy` | `#7E8D3E` | `126, 141, 62` | The businesses that built the group, in the home headline. |
 
+## Inverted on light
+
+The band on a light page: the dark theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.light` in `tokens.json`); `base` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `base` | `#000000` | `0, 0, 0` | The dark theme's base. |
+| `fg` | `#FFFFFF` | `255, 255, 255` | The dark theme's fg. |
+| `accent` | `#4D9CBD` | `77, 156, 189` | The dark theme's accent. |
+| `legacy` | `#7E8D3E` | `126, 141, 62` | The dark theme's legacy. |
+
+## Inverted on dark
+
+The band on a dark page: the light theme's colours. A section band set to Inverted takes these colours under the same names as the page's (`color.inverted.dark` in `tokens.json`); `base` is its background and `fg` its text. In CSS, `--color-inverted-*`, and the package's `.tone-inverted` (or `data-tone="inverted"`) helper sets them on the band.
+
+| Token | HEX | RGB | Usage |
+| --- | --- | --- | --- |
+| `base` | `#F0EAD6` | `240, 234, 214` | The light theme's base. |
+| `fg` | `#000000` | `0, 0, 0` | The light theme's fg. |
+| `accent` | `#115B78` | `17, 91, 120` | The light theme's accent. |
+| `legacy` | `#435122` | `67, 81, 34` | The light theme's legacy. |
+
 ## Contrast pairs
 
 Text colour on background, WCAG 2 contrast. AA needs 4.5:1 for body text, 3:1 for large text.

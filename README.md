@@ -122,8 +122,8 @@ The brands with a deployed website have a `tokens.json`. `bun run build` turns e
 Each release attaches the built package, `@machanigroup/brand-guidelines`, to its GitHub release as a tarball (never public npm). Sites vendor it, so it installs with no token:
 
 ```sh
-gh release download v0.2.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.2.0.tgz' -D vendor
-bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.2.0.tgz
+gh release download v0.3.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.3.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.3.0.tgz
 ```
 
 ```css
@@ -140,6 +140,8 @@ bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelin
 | Regalium by Svasa | [machanigroup/regalium-website](https://github.com/machanigroup/regalium-website) | [`companies/real-estate/regalium/tokens.json`](companies/real-estate/regalium/tokens.json) |
 | Xarpie Labs | [machanigroup/xarpie-labs-website](https://github.com/machanigroup/xarpie-labs-website) | [`companies/venture-studios/xarpie-labs/tokens.json`](companies/venture-studios/xarpie-labs/tokens.json) |
 | Starter (template) | [machanigroup/astro-site-starter](https://github.com/machanigroup/astro-site-starter) | [`shared/templates/starter/tokens.json`](shared/templates/starter/tokens.json) |
+
+Every `tokens.json` also has `color.inverted`: the colours of a section band set to Inverted, as `--color-inverted-*`, with a `.tone-inverted` / `[data-tone="inverted"]` helper in `tokens.css` and `theme.css` that remaps the band's `--color-*` roles ([CONTRIBUTING.md](CONTRIBUTING.md#inverted-section-bands)).
 
 Every `tokens.json` also sets the sites' UI-suite thresholds that [astro-site-kit](https://github.com/machanigroup/astro-site-kit)'s `brand` option reads, in `$extensions["com.machanigroup"]`: `headings.shortWords` 4 and `headings.lastWordRatio` 0.6 (the four-word and 60% rules) and `tapTarget` 40 (px).
 

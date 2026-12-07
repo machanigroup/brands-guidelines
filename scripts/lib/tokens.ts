@@ -7,7 +7,8 @@ export type TokenType = 'color' | 'dimension' | 'duration' | 'cubicBezier' | 'fo
 export interface Token { path: string; type: TokenType; value: unknown; description?: string }
 
 const TYPES: TokenType[] = ['color', 'dimension', 'duration', 'cubicBezier', 'fontFamily', 'fontWeight', 'number', 'typography'];
-const HEX = /^#[0-9a-f]{6}$/;
+/** #rrggbb, or #rrggbbaa for a colour with transparency (text at 85% on a band, say). */
+const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
 const DIMENSION = /^(0|-?\d*\.?\d+(px|rem|em|vw|vh|svh|dvh|%)|(clamp|min|max|calc)\(.+\))$/;
 const DURATION = /^\d*\.?\d+(ms|s)$/;
 const REF = /^\{([^{}]+)\}$/;
@@ -54,6 +55,7 @@ export function validate(tree: unknown): string[] {
   };
   checkNames(root, []);
   if ('$extensions' in root) problems.push(...checkExtensions(root.$extensions));
+  problems.push(...checkInverted(root));
   const tokens = flatten(root);
   for (const t of tokens.values()) {
     if (!t.type) { problems.push(`${t.path}: no $type (on the token or a group above it)`); continue; }
@@ -103,7 +105,7 @@ function checkValue(type: TokenType, value: unknown, tokens: Map<string, Token>)
   }
   switch (type) {
     case 'color':
-      return typeof value === 'string' && HEX.test(value) ? [] : [`colour "${value}" is not lowercase #rrggbb`];
+      return typeof value === 'string' && HEX.test(value) ? [] : [`colour "${value}" is not lowercase #rrggbb or #rrggbbaa`];
     case 'dimension':
       return typeof value === 'string' && DIMENSION.test(value) ? [] : [`dimension "${value}" is not a CSS length or expression`];
     case 'duration':
@@ -135,6 +137,53 @@ function checkValue(type: TokenType, value: unknown, tokens: Map<string, Token>)
     default:
       return []; // an unknown $type is reported where it is declared
   }
+}
+
+/**
+ * Inverted sections: `color.inverted` holds the colours a section band set to Inverted takes, under the same role names as
+ * the page's colours, so the band can remap them (build.ts writes a .tone-inverted helper). A role is either stable (one
+ * value in both themes, `color.inverted.<role>`) or themed (`color.inverted.light.<role>` is the band on a light page,
+ * `color.inverted.dark.<role>` on a dark one). The group's `$extensions["com.machanigroup"]` names the roles that paint the
+ * band: `background` and `text`.
+ */
+export interface InvertedBand { roles: string[]; themed: string[]; stable: string[]; background: string; text: string }
+const isGroup = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v) && !('$value' in v);
+const tokenKeys = (g: unknown) => (isGroup(g) ? Object.keys(g).filter((k) => !k.startsWith('$')) : []);
+
+/** The inverted band a tokens.json declares, or undefined when it has none. */
+export function invertedBand(tree: Record<string, unknown>): InvertedBand | undefined {
+  const inv = (tree.color as Record<string, unknown> | undefined)?.inverted;
+  if (!isGroup(inv)) return undefined;
+  const themed = tokenKeys(inv.light);
+  const stable = tokenKeys(inv).filter((k) => k !== 'light' && k !== 'dark');
+  const ext = ((inv.$extensions as Record<string, unknown> | undefined)?.['com.machanigroup'] ?? {}) as Record<string, unknown>;
+  return { roles: [...stable, ...themed], themed, stable, background: String(ext.background ?? ''), text: String(ext.text ?? '') };
+}
+
+export function checkInverted(root: Record<string, unknown>): string[] {
+  const color = (root.color ?? {}) as Record<string, unknown>;
+  const inv = color.inverted;
+  if (inv === undefined) return [];
+  const at = 'color.inverted';
+  if (!isGroup(inv)) return [`${at} must be a group`];
+  const problems: string[] = [];
+  const band = invertedBand(root) as InvertedBand;
+  const light = tokenKeys(inv.light).sort();
+  const dark = tokenKeys(inv.dark).sort();
+  if ('light' in inv || 'dark' in inv) {
+    if (!('light' in color && 'dark' in color)) problems.push(`${at}.light and .dark need the brand's own color.light and color.dark themes`);
+    if (JSON.stringify(light) !== JSON.stringify(dark)) problems.push(`${at}.light and ${at}.dark must set the same roles`);
+  }
+  for (const role of band.stable) if (light.includes(role) || dark.includes(role)) problems.push(`${at}.${role} is set both for every theme and per theme`);
+  if (band.roles.length === 0) problems.push(`${at} has no colours`);
+  const ext = (inv.$extensions as Record<string, unknown> | undefined)?.['com.machanigroup'];
+  if (!ext || typeof ext !== 'object') problems.push(`${at}.$extensions.com.machanigroup must name the band's background and text roles`);
+  else {
+    for (const key of Object.keys(ext)) if (key !== 'background' && key !== 'text') problems.push(`${at}.$extensions.com.machanigroup.${key}: unknown (background, text)`);
+    for (const key of ['background', 'text'] as const)
+      if (!band.roles.includes(band[key])) problems.push(`${at}.$extensions.com.machanigroup.${key}: "${band[key]}" is not one of the band's roles (${band.roles.join(', ')})`);
+  }
+  return problems;
 }
 
 /** A value with its references replaced by what they point to. */

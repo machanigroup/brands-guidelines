@@ -70,6 +70,7 @@ The [W3C design-tokens format](https://www.designtokens.org/tr/drafts/format/): 
 | `typography` | `typography` | `fontFamily` is a reference such as `{font.sans}`. |
 | `spacing`, `radius` | `dimension` | A CSS length, or a CSS expression (`clamp()`, `min()`, `max()`, `calc()`) for fluid values: our one extension to the format. |
 | `motion` | `cubicBezier` or `duration` | Name curves `ease-*` and durations `duration-*`. |
+| `gradient` | `gradient` | A list of stops, `{ "color": "{color.brand.blue}", "position": 0 }`, positions 0 to 1 in order. The build writes `--gradient-<name>` (a `linear-gradient` at 90deg) and `--gradient-<name>-stops` (the stops alone, for another angle), and `bg-gradient-<name>` in the Tailwind v3 preset. |
 
 `$extensions["com.machanigroup"]` holds the brand's rules for the sites, as [astro-site-kit](https://github.com/machanigroup/astro-site-kit)'s `brand` option reads them (`src/brand.ts`, `BrandRules`):
 
@@ -107,7 +108,7 @@ A stack that names a metric-matched fallback face (such as "Figtree Fallback") d
 
 ### Inverted section bands
 
-`color.inverted` holds the colours a section band set to Inverted takes, under the same role names as the page's colours. A role is either per theme (`color.inverted.light.<role>` is the band on a light page, `color.inverted.dark.<role>` on a dark one; usually a reference to the other theme, such as `{color.dark.canvas}`) or one value for every theme (`color.inverted.<role>`). The group's `$extensions["com.machanigroup"]` names the roles that paint the band:
+`color.inverted` holds the colours a section band set to Inverted takes, under the same role names as the page's colours. A role is either per theme (`color.inverted.light.<role>` is the band on a light page, `color.inverted.dark.<role>` on a dark one; usually a reference to the other theme, such as `{color.dark.canvas}`, or the band's own colour when it stays dark in both themes, as Xarpie Labs' ink zones do; a reference always names the same role) or one value for every theme (`color.inverted.<role>`). The group's `$extensions["com.machanigroup"]` names the roles that paint the band:
 
 ```json
 "inverted": {
@@ -138,7 +139,7 @@ flowchart LR
 ```
 
 - `bun run build` writes `dist/<brand>/` (not committed; each release attaches it, packed, to the GitHub release): `tokens.css` (custom properties, the default theme on `:root`, the other theme by `data-theme="light|dark"` or a `.light` / `.dark` class on `<html>`, or by the device's setting when neither is chosen, including `data-theme="system"` and `class="system"`), `theme.css` (the same as a Tailwind v4 `@theme`), `tailwind-preset.js` (Tailwind v3) and `fonts.css` with the bundled fonts (WOFF2 and a Latin subset, the source files as a fallback), their licences and any metric-matched fallback faces.
-- A website or the kit vendors a release's tarball and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--color-inverted-*` (Inverted section bands; the `.tone-inverted` helper), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
+- A website or the kit vendors a release's tarball and imports those files. Property names: `--color-brand-*` (fixed), `--color-*` (theme), `--color-inverted-*` (Inverted section bands; the `.tone-inverted` helper), `--gradient-*` (and `--gradient-*-stops`), `--font-*`, `--text-*`, `--spacing-*`, `--radius-*`, `--ease-*`, `--duration-*`.
 - The websites still carry their own copies of these values today. Moving a site onto the package is a change in that site's repository, checked by its own UI suite.
 
 ## Releasing
@@ -156,11 +157,11 @@ Releases don't need GitHub Actions. The built package is a tarball attached to t
    ```
 
    It refuses to run off `main`, with local changes, behind `origin/main`, or when the version's tag or release exists at another commit. Then it runs the tests, builds `dist/`, packs `release/machanigroup-brand-guidelines-<version>.tgz`, tags `v<version>`, pushes the tag and creates the GitHub release with the tarball and notes (the commits since the last tag, the checksum, how to install). Run again after a failure: a tag it already pushed at the same commit is reused.
-4. Sites move to the release: `bun run brand:vendor v0.4.0` in astro-site-starter and the sites made from it, or
+4. Sites move to the release: `bun run brand:vendor v0.5.0` in astro-site-starter and the sites made from it, or
 
    ```sh
-   gh release download v0.4.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.4.0.tgz' -D vendor
-   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.4.0.tgz
+   gh release download v0.5.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.5.0.tgz' -D vendor
+   bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.5.0.tgz
    ```
 
 The Publish workflow (GitHub Packages) no longer runs on tags. Run it by hand on a tag if a site ever needs the registry.

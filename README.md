@@ -122,8 +122,8 @@ The brands with a deployed website have a `tokens.json`. `bun run build` turns e
 Each release attaches the built package, `@machanigroup/brand-guidelines`, to its GitHub release as a tarball (never public npm). Sites vendor it, so it installs with no token:
 
 ```sh
-gh release download v0.4.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.4.0.tgz' -D vendor
-bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.4.0.tgz
+gh release download v0.5.0 -R machanigroup/brands-guidelines -p 'machanigroup-brand-guidelines-0.5.0.tgz' -D vendor
+bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelines-0.5.0.tgz
 ```
 
 ```css
@@ -142,6 +142,8 @@ bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelin
 | Starter (template) | [machanigroup/astro-site-starter](https://github.com/machanigroup/astro-site-starter) | [`shared/templates/starter/tokens.json`](shared/templates/starter/tokens.json) |
 
 Every `tokens.json` also has `color.inverted`: the colours of a section band set to Inverted, as `--color-inverted-*`, with a `.tone-inverted` / `[data-tone="inverted"]` helper in `tokens.css` and `theme.css` that remaps the band's `--color-*` roles ([CONTRIBUTING.md](CONTRIBUTING.md#inverted-section-bands)).
+
+A brand may also have gradients (`gradient.<name>`, Xarpie Labs' accent gradient), built as `--gradient-<name>` and `--gradient-<name>-stops` ([CONTRIBUTING.md](CONTRIBUTING.md#tokensjson)).
 
 Every `tokens.json` also sets the sites' UI-suite thresholds that [astro-site-kit](https://github.com/machanigroup/astro-site-kit)'s `brand` option reads, in `$extensions["com.machanigroup"]`: `headings.shortWords` 4 and `headings.lastWordRatio` 0.6 (the four-word and 60% rules) and `tapTarget` 40 (px).
 

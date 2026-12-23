@@ -129,6 +129,22 @@ describe('build', () => {
     expect(theme).toContain('--text-body--line-height: var(--text-body-copy--line-height);');
     expect(theme.slice(0, theme.indexOf('}'))).not.toMatch(/--text-body:/);
   });
+  test('Xarpie Labs: the CXO brand, with mist, violet, teal, the accent gradient and ink bands dark in both themes', async () => {
+    const theme = readFileSync(join(out, 'xarpie-labs', 'theme.css'), 'utf8');
+    const atTheme = theme.slice(theme.indexOf('@theme {'), theme.indexOf('}', theme.indexOf('@theme {')));
+    for (const d of ['--color-brand-blue: #3b5bdb;', '--color-brand-violet: #7c3aed;', '--color-brand-teal: #0ea5a4;', '--color-bg: #f6f7fa;', '--color-surface: #ffffff;', '--color-mist: #eef0f4;', '--color-ink: #121826;', '--color-mute: #414b5c;', '--color-violet: #7c3aed;', '--color-teal: #0ea5a4;', '--color-inverted-bg: #121826;', '--font-serif: Sora, "IBM Plex Sans", system-ui, sans-serif;', '--radius-card: 16px;', '--radius-pill: 999px;'])
+      expect(atTheme, d).toContain(d);
+    expect(atTheme).toContain('--gradient-accent: linear-gradient(90deg, #3b5bdb 0%, #7c3aed 55%, #0ea5a4 100%);');
+    expect(atTheme).toContain('--gradient-accent-stops: #3b5bdb 0%, #7c3aed 55%, #0ea5a4 100%;');
+    const dark = theme.slice(theme.indexOf(':root[data-theme="dark"], :root.dark {'));
+    expect(dark.slice(0, dark.indexOf('}'))).toContain('--color-inverted-bg: #070a14;');
+    expect(theme).toContain('--color-violet: var(--color-inverted-violet);');
+    const preset = (await import(join(out, 'xarpie-labs', 'tailwind-preset.js'))).default;
+    expect(preset.theme.extend.backgroundImage['gradient-accent']).toBe('var(--gradient-accent)');
+    expect(preset.theme.extend.colors.mist).toBe('var(--color-mist)');
+    const fonts = readFileSync(join(out, 'xarpie-labs', 'fonts.css'), 'utf8');
+    for (const f of ['Sora', 'IBM Plex Sans', 'IBM Plex Mono']) expect(fonts).toContain(`font-family: "${f}";`);
+  });
   test('the starter brand builds, with no fonts.css (system fonts)', () => {
     expect(existsSync(join(out, 'starter', 'tokens.css'))).toBe(true);
     expect(existsSync(join(out, 'starter', 'fonts.css'))).toBe(false);

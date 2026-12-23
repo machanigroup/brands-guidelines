@@ -2,6 +2,28 @@
 
 All notable changes to `@machanigroup/brand-guidelines`. Versions follow semver (CONTRIBUTING.md, "Releasing").
 
+## 0.5.0
+
+### Changed
+
+- Xarpie Labs: the CXO suite's brand, from its Website content and build guide v7 (December 2026, slides 4 and 5) and its dark mockup. In `tokens.json`, `palette.md`, the typography and guidelines, the logo files and the skill:
+  - Colours: ink `#121826`, deep blue `#3b5bdb`, slate text `#414b5c` (`mute`), mist `#eef0f4`, light mist `#f6f7fa` (`bg`) and white surfaces in light; night `#0b0f1d`, panels `#141b30`, frost `#f2f5fd`, blue `#5b7bff` and blue text `#9fb6ff` in dark. `color.brand.blue` is `#3b5bdb` (was `#1f55ff`).
+  - Inverted bands are the guide's ink zones and stay dark in both themes: ink `#121826` on a light page, deep night `#070a14` on a dark one (they were the other theme's colours).
+  - Type: Sora (headings, in `font.serif`, the heading slot the sites use), IBM Plex Sans (body) and IBM Plex Mono (labels, capitals), bundled with their licences, replacing Newsreader, Familjen Grotesk and JetBrains Mono. The type scale is the guide's: `display` `clamp(40px, 6vw, 80px)` 700, `title` `clamp(28px, 3.4vw, 46px)` 700, `lead` `clamp(16px, 1.3vw, 18px)`, `body` 16px, `mono` 11.5px at 0.16em.
+  - Radius: rounded now. `radius.card` 16px and `radius.pill` 999px replace `radius.none` (`--radius-none` is gone; Tailwind's own `rounded-none` still works).
+  - Logo: the stretched, tilted infinity mark with concentric rings, blue and graphite, copied from the guide's mockup: `xarpie-labs-mark*.svg` (seven rings) and the new `xarpie-labs-mark-small*.svg` (three rings, for the header), with PNG exports.
+  - Spacing `gutter` is `clamp(20px, 4vw, 40px)`.
+
+### Added
+
+- Gradient tokens: `$type: "gradient"` (the format's list of `{ color, position }` stops; colours may be references). The build writes `--gradient-<name>` (a 90deg `linear-gradient`) and `--gradient-<name>-stops`, and `bg-gradient-<name>` in the Tailwind v3 preset. Xarpie Labs has `gradient.accent`: blue, violet at 55%, teal.
+- Xarpie Labs: `color.brand.violet` (`#7c3aed`) and `color.brand.teal` (`#0ea5a4`); theme colours `mist`, `violet` and `teal` (`--color-mist`, `--color-violet`, `--color-teal`; lighter violet `#b89cff` and teal `#5fe0d6` on night) and their Inverted band values; type style `card-title` (H3, `clamp(19px, 1.7vw, 24px)`), spacing `page-max` (1200px), `zone` (104px) and `zone-mobile` (76px), and durations `duration-hero-clip` (6s), `duration-type` (34ms a character) and `duration-band` (1.8s).
+- An Inverted band may set its own colours per theme instead of the other theme's (a reference still names the same role); the test says so.
+
+### Deprecated
+
+- `--color-base`, `--color-inverted-base` (Machani Group) and `--text-body` with its parts (Azara Beach House), which 0.4.0 said would go in 0.5.0, stay for one more release and are removed in 0.6.0, so this release changes only Xarpie Labs for the sites.
+
 ## 0.4.0
 
 ### Changed

@@ -42,12 +42,17 @@ for (const brand of brands()) {
       expect(band?.roles).toContain(band?.background);
       expect(band?.roles).toContain(band?.text);
     });
-    test("a themed band is the other theme's colours, unless it says otherwise", () => {
+    test("a themed band refers only to a theme's colour of the same role, or sets its own", () => {
       const inv = tree.color.inverted;
       if (!inv?.light) return;
-      for (const [theme, other] of [['light', 'dark'], ['dark', 'light']])
-        for (const [role, t] of Object.entries(inv[theme]).filter(([k]) => !k.startsWith('$')))
-          expect((t as { $value: string }).$value, `color.inverted.${theme}.${role}`).toBe(`{color.${other}.${role}}`);
+      for (const theme of ['light', 'dark'])
+        for (const [role, t] of Object.entries(inv[theme]).filter(([k]) => !k.startsWith('$'))) {
+          const v = (t as { $value: string }).$value;
+          // Usually the other theme's colour ({color.dark.bg} on a light page). A band that stays dark in both themes
+          // (Xarpie Labs' ink zones) sets its own colours, or takes the dark theme's for both.
+          if (v.startsWith('{')) expect(v, `color.inverted.${theme}.${role}`).toMatch(new RegExp(`^\\{color\\.(light|dark)\\.${role}\\}$`));
+          else expect(v, `color.inverted.${theme}.${role}`).toMatch(/^#[0-9a-f]{6}([0-9a-f]{2})?$/);
+        }
     });
   });
 }
@@ -145,6 +150,21 @@ describe('validate', () => {
     expect(variant((t) => (t.motion.curve = { $type: 'cubicBezier', $value: [2, 0, 0.5, 1] })).length).toBe(1);
   });
   test('rejects names that are not lowercase and hyphenated', () => expect(variant((t) => (t.color.Ink = { $value: '#000000' })).join()).toContain('lowercase and hyphenated'));
+});
+
+describe('gradients', () => {
+  const tree = (value: unknown) => ({ ...structuredClone(baseTree), color: { $type: 'color', ink: { $value: '#000000' }, blue: { $value: '#3b5bdb' } }, gradient: { $type: 'gradient', accent: { $value: value } } });
+  test('accepts stops with colours or colour references, in order', () =>
+    expect(validate(tree([{ color: '{color.blue}', position: 0 }, { color: '#7c3aed', position: 0.55 }, { color: '{color.ink}', position: 1 }]))).toEqual([]));
+  test('rejects one stop, a stop out of order, a position outside 0..1, a bad colour and an unknown property', () => {
+    expect(validate(tree([{ color: '#000000', position: 0 }])).join()).toContain('two or more stops');
+    expect(validate(tree([{ color: '#000000', position: 0.6 }, { color: '#ffffff', position: 0.2 }])).join()).toContain('comes before');
+    expect(validate(tree([{ color: '#000000', position: 0 }, { color: '#ffffff', position: 100 }])).join()).toContain('not a number from 0 to 1');
+    expect(validate(tree([{ color: 'blue', position: 0 }, { color: '#ffffff', position: 1 }])).join()).toContain('not lowercase #rrggbb');
+    expect(validate(tree([{ color: '{font.sans}', position: 0 }, { color: '#ffffff', position: 1 }])).join()).toContain('is a fontFamily, not a color');
+    expect(validate(tree([{ color: '#000000', position: 0, offset: 1 }, { color: '#ffffff', position: 1 }])).join()).toContain('unknown property offset');
+  });
+  test('the CSS names are --gradient-*', () => expect(cssVar('gradient.accent')).toBe('--gradient-accent'));
 });
 
 describe('font fallback faces', () => {

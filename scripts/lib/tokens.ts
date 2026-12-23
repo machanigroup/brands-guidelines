@@ -3,10 +3,10 @@
  * One deliberate extension: a dimension may be a CSS expression (clamp(), min(), max(), calc()) for fluid sizes.
  */
 
-export type TokenType = 'color' | 'dimension' | 'duration' | 'cubicBezier' | 'fontFamily' | 'fontWeight' | 'number' | 'typography';
+export type TokenType = 'color' | 'dimension' | 'duration' | 'cubicBezier' | 'fontFamily' | 'fontWeight' | 'number' | 'typography' | 'gradient';
 export interface Token { path: string; type: TokenType; value: unknown; description?: string }
 
-const TYPES: TokenType[] = ['color', 'dimension', 'duration', 'cubicBezier', 'fontFamily', 'fontWeight', 'number', 'typography'];
+const TYPES: TokenType[] = ['color', 'dimension', 'duration', 'cubicBezier', 'fontFamily', 'fontWeight', 'number', 'typography', 'gradient'];
 /** #rrggbb, or #rrggbbaa for a colour with transparency (text at 85% on a band, say). */
 const HEX = /^#[0-9a-f]{6}([0-9a-f]{2})?$/;
 const DIMENSION = /^(0|-?\d*\.?\d+(px|rem|em|vw|vh|svh|dvh|%)|(clamp|min|max|calc)\(.+\))$/;
@@ -123,6 +123,21 @@ function checkValue(type: TokenType, value: unknown, tokens: Map<string, Token>)
       return typeof value === 'number' && value >= 1 && value <= 1000 ? [] : [`fontWeight ${value} is not 1..1000`];
     case 'number':
       return typeof value === 'number' ? [] : [`${value} is not a number`];
+    case 'gradient': {
+      if (!Array.isArray(value) || value.length < 2) return ['gradient must be a list of two or more stops'];
+      const problems: string[] = [];
+      let last = -1;
+      value.forEach((stop, i) => {
+        if (!stop || typeof stop !== 'object' || Array.isArray(stop)) { problems.push(`gradient stop ${i} must be { color, position }`); return; }
+        const { color, position, ...other } = stop as Record<string, unknown>;
+        for (const key of Object.keys(other)) problems.push(`gradient stop ${i}: unknown property ${key} (color, position)`);
+        problems.push(...checkValue('color', color, tokens).map((p) => `gradient stop ${i}: ${p}`));
+        if (!(typeof position === 'number' && position >= 0 && position <= 1)) problems.push(`gradient stop ${i}: position ${JSON.stringify(position)} is not a number from 0 to 1`);
+        else if (position < last) problems.push(`gradient stop ${i}: position ${position} comes before the stop above it`);
+        else last = position;
+      });
+      return problems;
+    }
     case 'typography': {
       if (!value || typeof value !== 'object') return ['typography must be an object'];
       const v = value as Record<string, unknown>;
@@ -186,6 +201,12 @@ export function checkInverted(root: Record<string, unknown>): string[] {
   }
   return problems;
 }
+
+/** A gradient token as CSS: its stops ("#3b5bdb 0%, #7c3aed 55%") and a linear-gradient at the given angle. */
+export function gradientStops(value: unknown, tokens: Map<string, Token>): string {
+  return (value as { color: string; position: number }[]).map((s) => `${resolve(s.color, tokens)} ${+(s.position * 100).toFixed(2)}%`).join(', ');
+}
+export const gradientCss = (value: unknown, tokens: Map<string, Token>, angle = '90deg') => `linear-gradient(${angle}, ${gradientStops(value, tokens)})`;
 
 /** A value with its references replaced by what they point to. */
 export function resolve(value: unknown, tokens: Map<string, Token>): unknown {

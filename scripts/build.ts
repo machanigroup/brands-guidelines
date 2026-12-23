@@ -7,6 +7,7 @@
  *   fonts.css + fonts/   @font-face for the fonts this repository may redistribute (WOFF2, a Latin subset first, the
  *                        source file as a fallback), with their licences, and metric-matched fallback faces
  *   tokens.json          a copy of the source
+ * Gradients (gradient.<name>) become --gradient-<name> (a linear-gradient at 90deg) and --gradient-<name>-stops.
  * Usage: bun scripts/build.ts [outdir]   (default: dist)
  */
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -16,7 +17,7 @@ import { fontInfo } from './lib/font-info';
 import { cssVar } from './lib/css-var';
 import { LATIN } from './lib/latin';
 import { collisions } from './lib/tailwind';
-import { flatten, fontFallbacks, invertedBand, resolve, type Token, validate } from './lib/tokens';
+import { flatten, fontFallbacks, gradientCss, gradientStops, invertedBand, resolve, type Token, validate } from './lib/tokens';
 
 export { cssVar };
 
@@ -28,6 +29,7 @@ function cssValue(t: Token, tokens: Map<string, Token>): string {
   const v = resolve(t.value, tokens);
   if (t.type === 'fontFamily') return (Array.isArray(v) ? v : [v]).map((f) => quote(String(f))).join(', ');
   if (t.type === 'cubicBezier') return `cubic-bezier(${(v as number[]).join(', ')})`;
+  if (t.type === 'gradient') return gradientCss(v, tokens);
   return String(v);
 }
 
@@ -44,6 +46,8 @@ function staticDecls(tokens: Map<string, Token>): string[] {
       continue;
     }
     out.push(`${cssVar(t.path)}: ${cssValue(t, tokens)};`);
+    // A gradient's stops on their own, for another angle or shape: linear-gradient(135deg, var(--gradient-x-stops)).
+    if (t.type === 'gradient') out.push(`${cssVar(t.path)}-stops: ${gradientStops(resolve(t.value, tokens), tokens)};`);
   }
   return out;
 }
@@ -64,16 +68,16 @@ export const FOLLOWS_DEVICE = ':root:not([data-theme="light"], [data-theme="dark
  * it makes no utilities), on :root and on Inverted bands (so it follows the band). Remove each in the release it names.
  */
 export const DEPRECATED: Record<string, { from: string; to: string; until: string }[]> = {
-  // 0.4.0: the colour "base" made text-base (a font size) a colour as well; it is "canvas" now.
+  // 0.4.0 (kept in 0.5.0, removed in 0.6.0): the colour "base" made text-base (a font size) a colour as well; it is "canvas" now.
   machanigroup: [
-    { from: '--color-base', to: '--color-canvas', until: '0.5.0' },
-    { from: '--color-inverted-base', to: '--color-inverted-canvas', until: '0.5.0' },
+    { from: '--color-base', to: '--color-canvas', until: '0.6.0' },
+    { from: '--color-inverted-base', to: '--color-inverted-canvas', until: '0.6.0' },
   ],
-  // 0.4.0: the type style "body" shared text-body with the colour "body"; it is "body-copy" now.
+  // 0.4.0 (kept in 0.5.0, removed in 0.6.0): the type style "body" shared text-body with the colour "body"; it is "body-copy" now.
   'azara-beach-house': ['', '--line-height', '--letter-spacing', '--font-weight', '--font-family'].map((sub) => ({
     from: `--text-body${sub}`,
     to: `--text-body-copy${sub}`,
-    until: '0.5.0',
+    until: '0.6.0',
   })),
 };
 
@@ -128,7 +132,7 @@ export function invertedHelper(tree: Tree): string {
 /** A Tailwind CSS v3 preset whose values point at tokens.css's custom properties. */
 export function preset(tree: Tree): string {
   const tokens = flatten(tree);
-  const extend: Record<string, Record<string, unknown>> = { colors: {}, fontFamily: {}, fontSize: {}, spacing: {}, borderRadius: {}, transitionTimingFunction: {}, transitionDuration: {} };
+  const extend: Record<string, Record<string, unknown>> = { colors: {}, fontFamily: {}, fontSize: {}, spacing: {}, borderRadius: {}, transitionTimingFunction: {}, transitionDuration: {}, backgroundImage: {} };
   const seen = new Set<string>();
   for (const t of tokens.values()) {
     const name = t.path.split('.').at(-1) ?? '';
@@ -145,6 +149,7 @@ export function preset(tree: Tree): string {
     else if (t.path.startsWith('radius.')) extend.borderRadius[name] = ref;
     else if (t.type === 'cubicBezier') extend.transitionTimingFunction[cssVar(t.path).replace('--ease-', '')] = ref;
     else if (t.type === 'duration') extend.transitionDuration[cssVar(t.path).replace('--duration-', '')] = ref;
+    else if (t.type === 'gradient') extend.backgroundImage[`gradient-${name}`] = ref;
   }
   for (const k of Object.keys(extend)) if (Object.keys(extend[k] ?? {}).length === 0) delete extend[k];
   return `${HEADER.replace('*/', 'Load tokens.css too: these values are its custom properties. */')}export default ${JSON.stringify({ theme: { extend } }, null, 2)};\n`;

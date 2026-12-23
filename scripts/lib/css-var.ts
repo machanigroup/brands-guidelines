@@ -11,6 +11,7 @@ export function cssVar(path: string): string {
   if (group === 'typography') return `--text-${name}`;
   if (group === 'spacing') return `--spacing-${name}`;
   if (group === 'radius') return `--radius-${name}`;
+  if (group === 'gradient') return `--gradient-${name}`;
   if (group === 'motion') {
     if (name.startsWith('duration')) return `--duration-${name.replace(/^duration-?/, '') || 'default'}`;
     return `--ease-${name.replace(/^ease-?/, '') || 'default'}`;

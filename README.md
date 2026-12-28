@@ -76,6 +76,7 @@ Every brand folder (group and company alike) follows the same layout:
 
 | Company | Assets |
 | --- | --- |
+| **The Next New** | [`companies/venture-studios/the-next-new/`](companies/venture-studios/the-next-new/) |
 | **Indivillage Tech Solutions** | [`companies/venture-studios/indivillage-tech/`](companies/venture-studios/indivillage-tech/) |
 | **Indivillage Foundation** | [`companies/venture-studios/indivillage-foundation/`](companies/venture-studios/indivillage-foundation/) |
 | **Inkers.ai** | [`companies/venture-studios/inkers/`](companies/venture-studios/inkers/) |
@@ -139,6 +140,7 @@ bun add @machanigroup/brand-guidelines@file:./vendor/machanigroup-brand-guidelin
 | Azara Beach House | [machanigroup/azara-website](https://github.com/machanigroup/azara-website) | [`companies/hospitality/azara-beach-house/tokens.json`](companies/hospitality/azara-beach-house/tokens.json) |
 | Regalium by Svasa | [machanigroup/regalium-website](https://github.com/machanigroup/regalium-website) | [`companies/real-estate/regalium/tokens.json`](companies/real-estate/regalium/tokens.json) |
 | Xarpie Labs | [machanigroup/xarpie-labs-website](https://github.com/machanigroup/xarpie-labs-website) | [`companies/venture-studios/xarpie-labs/tokens.json`](companies/venture-studios/xarpie-labs/tokens.json) |
+| The Next New | [machanigroup/the-next-new-website](https://github.com/machanigroup/the-next-new-website) | [`companies/venture-studios/the-next-new/tokens.json`](companies/venture-studios/the-next-new/tokens.json) |
 | Starter (template) | [machanigroup/astro-site-starter](https://github.com/machanigroup/astro-site-starter) | [`shared/templates/starter/tokens.json`](shared/templates/starter/tokens.json) |
 
 Every `tokens.json` also has `color.inverted`: the colours of a section band set to Inverted, as `--color-inverted-*`, with a `.tone-inverted` / `[data-tone="inverted"]` helper in `tokens.css` and `theme.css` that remaps the band's `--color-*` roles ([CONTRIBUTING.md](CONTRIBUTING.md#inverted-section-bands)).

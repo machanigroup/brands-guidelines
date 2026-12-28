@@ -38,6 +38,8 @@ Default theme: light.
 | Token | HEX | RGB | Usage |
 | --- | --- | --- | --- |
 | `blue` | `#1F55FF` | `31, 85, 255` | The one electric blue. |
+| `violet` | `#7C3AED` | `124, 58, 237` | Accent from the CXO suite's guide v7: strokes, rules and diagram accents beside the blue; never a second primary. |
+| `teal` | `#0EA5A4` | `14, 165, 164` | Accent from the CXO suite's guide v7: strokes and diagram accents only (2.9:1 on paper, so never text). |
 
 ### Light theme
 
@@ -49,6 +51,8 @@ Default theme: light.
 | `mute` | `#4F5564` | `79, 85, 100` | Secondary text and mono labels. |
 | `blue` | `#1F55FF` | `31, 85, 255` | Links, selection, focus. |
 | `blue-ink` | `#1F55FF` | `31, 85, 255` | Blue text. |
+| `violet` | `#7C3AED` | `124, 58, 237` | Violet accent on paper; may be text (5.4:1). |
+| `teal` | `#0EA5A4` | `14, 165, 164` | Teal accent on paper: strokes and fills only, never text. |
 
 ### Dark theme
 
@@ -60,6 +64,8 @@ Default theme: light.
 | `mute` | `#9198A8` | `145, 152, 168` | Secondary text and mono labels. |
 | `blue` | `#2E6BFF` | `46, 107, 255` | Links underline, selection, focus. |
 | `blue-ink` | `#8FB0FF` | `143, 176, 255` | Blue text on night. |
+| `violet` | `#B89CFF` | `184, 156, 255` | Violet accent on night; may be text. |
+| `teal` | `#5FE0D6` | `95, 224, 214` | Teal accent on night; may be text. |
 
 ### Inverted on light
 

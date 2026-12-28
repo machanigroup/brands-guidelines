@@ -11,7 +11,7 @@ SUBDIRS=("logo" "colors" "typography/fonts" "imagery" "guidelines")
 VERTICAL_NAMES=("manufacturing-defence" "real-estate" "venture-studios" "hospitality")
 manufacturing_defence="sss-springs sss-defence"
 real_estate="svasa-homes regalium svasa-life"
-venture_studios="indivillage-tech indivillage-foundation inkers machani-robotics tresa-motors next-defence xarpie-labs super-huge-studios"
+venture_studios="the-next-new indivillage-tech indivillage-foundation inkers machani-robotics tresa-motors next-defence xarpie-labs super-huge-studios"
 hospitality="tamarind-tree azara-beach-house"
 
 display_name() {
@@ -28,6 +28,7 @@ display_name() {
     machani-robotics)       echo "Machani Robotics" ;;
     tresa-motors)           echo "Tresa Motors" ;;
     next-defence)           echo "Next Defence" ;;
+    the-next-new)           echo "The Next New" ;;
     xarpie-labs)            echo "Xarpie Labs" ;;
     super-huge-studios)     echo "Super Huge Studios" ;;
     tamarind-tree)          echo "Tamarind Tree" ;;

@@ -16,6 +16,7 @@ Every company keeps its own look; these rules hold for all of them. Load the com
 | Azara Beach House | `azara-beach-house` | `companies/hospitality/azara-beach-house/` |
 | Regalium by Svasa | `regalium` | `companies/real-estate/regalium/` |
 | Xarpie Labs | `xarpie-labs` | `companies/venture-studios/xarpie-labs/` |
+| The Next New | `the-next-new` | `companies/venture-studios/the-next-new/` |
 | Starter (template placeholder, no company) | `starter` | `shared/templates/starter/` |
 
 Companies without a skill have only a scaffold (placeholder palette); don't invent their look. Ask the owner.

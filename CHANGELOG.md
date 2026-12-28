@@ -2,6 +2,12 @@
 
 All notable changes to `@machanigroup/brand-guidelines`. Versions follow semver (CONTRIBUTING.md, "Releasing").
 
+## Unreleased
+
+### Added
+
+- The Next New (`companies/venture-studios/the-next-new/`, `dist/the-next-new/`), Machani Group's AI venture studio, filled from its website (machanigroup/the-next-new-website): the jointed-N logo and mark with light and dark variants, the bone, ink and electric-green palette with its contrast pairs, Hanken Grotesk and Geist Mono (bundled, SIL OFL 1.1), the type scale, the 12-column grid and spacing, radius, motion, imagery and voice, `tokens.json`, and the `the-next-new` skill.
+
 ## 0.4.0
 
 ### Changed
